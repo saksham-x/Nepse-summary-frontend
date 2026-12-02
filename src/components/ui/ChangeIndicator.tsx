@@ -2,10 +2,6 @@ import { usePreferences } from '@/features/preferences/preferences-context';
 import { chartColors } from '@/features/chart/lib/chart-theme';
 import { direction, formatPercent, formatSigned } from '@/lib/format';
 
-/**
- * Price change: the arrow carries the up/down color, the numbers stay in text
- * ink, and the sign and arrow shape say the direction without relying on color.
- */
 export function ChangeIndicator({ change, percent, className }: { change: number | null; percent: number | null; className?: string }) {
   const { resolvedTheme, candleScheme } = usePreferences();
   const colors = chartColors(resolvedTheme, candleScheme);

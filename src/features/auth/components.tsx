@@ -7,7 +7,6 @@ import { config } from '@/config/env';
 import { useT } from '@/features/i18n/i18n';
 import { useAdminSignIn, useLogout, useMe } from './api';
 
-/** Member routes: sends signed-out visitors to /login and back afterwards. */
 export function RequireAuth({ children }: { children: ReactNode }) {
   const me = useMe();
   const location = useLocation();
@@ -17,7 +16,6 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-/** Password prompt behind "Sign in as admin". */
 export function AdminSignInDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useT();
   const navigate = useNavigate();
@@ -63,7 +61,6 @@ export function AdminSignInDialog({ open, onClose }: { open: boolean; onClose: (
   );
 }
 
-/** Header account control: Log in for visitors; a menu for signed-in users. */
 export function UserMenu() {
   const { t } = useT();
   const me = useMe().data;

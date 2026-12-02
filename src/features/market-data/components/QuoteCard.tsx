@@ -29,7 +29,6 @@ function Freshness({ meta }: { meta: QuoteMeta }) {
   );
 }
 
-/** Latest quote. Polls while the tab is visible; shows how old the data is. */
 export function QuoteCard({ symbol }: { symbol: string }) {
   const { data, isLoading, error, isFetching, refetch } = useQuote(symbol);
 

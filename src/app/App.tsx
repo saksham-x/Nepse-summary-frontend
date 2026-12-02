@@ -13,10 +13,8 @@ import { HomePage } from '@/pages/HomePage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { ErrorBoundary } from './ErrorBoundary';
 
-// The instrument page carries the charting library; load it only when needed.
 const InstrumentPage = lazy(() => import('@/pages/InstrumentPage').then((m) => ({ default: m.InstrumentPage })));
 
-// Member area and platform admin: separate chunks, so the public site stays light.
 const member = () => import('@/pages/member/member-routes');
 const MemberHomePage = lazy(() => member().then((m) => ({ default: m.MemberHomePage })));
 const PortfolioLayout = lazy(() => member().then((m) => ({ default: m.PortfolioLayout })));
@@ -55,14 +53,11 @@ export function App() {
             <BrowserRouter>
               <Routes>
                 <Route element={<AppLayout />}>
-                  {/* Public market data */}
                   <Route index element={<HomePage />} />
-                  {/* Splat route: symbols may contain '/' (e.g. NICD83/84). */}
                   <Route path="instrument/*" element={lazyPage(<InstrumentPage />)} />
                   <Route path="login" element={<LoginPage />} />
                   <Route path="register" element={<RegisterPage />} />
 
-                  {/* Member area */}
                   <Route path="app">
                     <Route index element={authed(<MemberHomePage />)} />
                     <Route path="settings" element={authed(<SettingsPage />)} />
@@ -79,7 +74,6 @@ export function App() {
                     </Route>
                   </Route>
 
-                  {/* Platform admin (role + "Sign in as admin") */}
                   <Route path="platform-admin" element={authed(<PlatformLayout />)}>
                     <Route index element={lazyPage(<PlatformOverview />, 'h-48')} />
                     <Route path="users" element={lazyPage(<PlatformUsers />, 'h-48')} />

@@ -4,7 +4,6 @@ interface State {
   error: Error | null;
 }
 
-/** Last-resort boundary so a rendering bug shows a message instead of a blank page. */
 export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
   override state: State = { error: null };
 

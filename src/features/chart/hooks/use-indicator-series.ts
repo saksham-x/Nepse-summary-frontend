@@ -19,16 +19,11 @@ interface Args {
   symbol: string;
   interval: Interval;
   from?: string;
-  /** The `before` cursors of the candle pages currently loaded, newest first. */
   pageParams: readonly (string | undefined)[];
   types: readonly IndicatorType[];
   settings: IndicatorSettings;
 }
 
-/**
- * Fetches each enabled indicator for exactly the same pages as the candles
- * (same interval/from/before/limit), so values line up with the chart.
- */
 export function useIndicatorSeries({ symbol, interval, from, pageParams, types, settings }: Args): IndicatorSeries[] {
   const requests = types.flatMap((type) =>
     pageParams.map((before) => ({ type, before, params: indicatorParams(type, settings) })),
@@ -46,8 +41,6 @@ export function useIndicatorSeries({ symbol, interval, from, pageParams, types, 
     })),
   });
 
-  // useQueries returns a new array every render; rebuild only when a query changed,
-  // so the chart doesn't re-upload series data on unrelated re-renders.
   const changeKey = `${types.join(',')}#${results.map((r) => `${r.status}:${r.dataUpdatedAt}:${r.errorUpdatedAt}`).join('|')}`;
   const latest = useRef(results);
   latest.current = results;
@@ -68,7 +61,6 @@ export function useIndicatorSeries({ symbol, interval, from, pageParams, types, 
           error: mine.find((q) => q.error)?.error ?? null,
         };
       }),
-    // changeKey summarizes the enabled types and every query's state.
     [changeKey],
   );
 }

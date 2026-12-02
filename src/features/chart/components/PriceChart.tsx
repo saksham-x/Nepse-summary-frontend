@@ -29,9 +29,7 @@ interface Props {
   indicators: IndicatorSeries[];
   titles: Record<IndicatorType, string>;
   chartType: ChartType;
-  /** Changes whenever symbol/interval/range change, to reset the initial viewport. */
   viewKey: string;
-  /** Show the newest N bars on first load instead of fitting everything. */
   initialBars?: number;
   hasMore: boolean;
   isLoadingOlder: boolean;
@@ -50,14 +48,8 @@ interface SeriesRefs {
 
 const BASE_HEIGHT = 440;
 const EXTRA_PANE_HEIGHT = 150;
-/** Load the previous page when the user scrolls within this many bars of the oldest one. */
 const LOAD_OLDER_THRESHOLD = 20;
 
-/**
- * Interactive price chart: price pane (candles or close line, SMA/EMA overlays),
- * volume pane, and optional RSI and MACD panes. Volume and oscillators get their
- * own panes rather than a second y-axis on the price pane.
- */
 export function PriceChart({ candles, indicators, titles, chartType, viewKey, initialBars = 150, hasMore, isLoadingOlder, onLoadOlder }: Props) {
   const { resolvedTheme, candleScheme } = usePreferences();
   const colors = useMemo(() => chartColors(resolvedTheme, candleScheme), [resolvedTheme, candleScheme]);
@@ -72,14 +64,11 @@ export function PriceChart({ candles, indicators, titles, chartType, viewKey, in
   const extraPanes = (types.includes('rsi') ? 1 : 0) + (types.includes('macd') ? 1 : 0);
   const height = BASE_HEIGHT + extraPanes * EXTRA_PANE_HEIGHT;
 
-  // Set when the viewport should jump to the newest bars on the next data push.
   const initialViewPending = useRef(true);
 
-  // Latest paging state, read from chart event handlers without resubscribing.
   const pagingRef = useRef({ hasMore, isLoadingOlder, onLoadOlder });
   pagingRef.current = { hasMore, isLoadingOlder, onLoadOlder };
 
-  // --- build the chart whenever its structure changes -------------------------
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
@@ -100,7 +89,6 @@ export function PriceChart({ candles, indicators, titles, chartType, viewKey, in
         horzLine: { color: colors.crosshair, labelBackgroundColor: colors.crosshair },
       },
       rightPriceScale: { borderColor: colors.border },
-      // rightOffset leaves room for the "Provisional" marker label on the newest bar.
       timeScale: { borderColor: colors.border, rightOffset: 10, minBarSpacing: 0.5 },
       localization: { locale: 'en-GB', dateFormat: 'dd MMM yyyy' },
     });
@@ -110,7 +98,6 @@ export function PriceChart({ candles, indicators, titles, chartType, viewKey, in
     const price =
       chartType === 'candles'
         ? chart.addSeries(CandlestickSeries, {
-            // Solid bodies, TradingView style.
             upColor: colors.up,
             downColor: colors.down,
             borderUpColor: colors.up,
@@ -140,7 +127,6 @@ export function PriceChart({ candles, indicators, titles, chartType, viewKey, in
         priceFormat: { type: 'price', precision: 2, minMove: 0.01 },
         autoscaleInfoProvider: () => ({ priceRange: { minValue: 0, maxValue: 100 } }),
       }, pane++);
-      // Keep the axis close to the fixed 0–100 range so labels don't collide with the guides.
       rsi.priceScale().applyOptions({ scaleMargins: { top: 0.06, bottom: 0.06 } });
       for (const level of [70, 30]) {
         rsi.createPriceLine({ price: level, color: colors.reference, lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: '' });
@@ -156,7 +142,6 @@ export function PriceChart({ candles, indicators, titles, chartType, viewKey, in
       };
     }
 
-    // Price pane gets most of the height.
     const panes = chart.panes();
     panes[0]?.setStretchFactor(3);
     panes[1]?.setStretchFactor(0.9);
@@ -181,15 +166,12 @@ export function PriceChart({ candles, indicators, titles, chartType, viewKey, in
       chartRef.current = null;
       seriesRef.current = null;
     };
-    // structureKey captures every input that requires rebuilding the chart.
   }, [structureKey]);
 
-  // --- reset the initial viewport when symbol/interval/range change ------------
   useEffect(() => {
     initialViewPending.current = true;
   }, [viewKey]);
 
-  // --- push data into the series --------------------------------------------
   useEffect(() => {
     const refs = seriesRef.current;
     const chart = chartRef.current;

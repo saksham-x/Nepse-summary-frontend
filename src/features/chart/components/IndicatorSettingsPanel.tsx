@@ -24,10 +24,6 @@ function NumberField({ label, value, onChange }: { label: string; value: number;
   );
 }
 
-/**
- * Indicator toggles and periods. Edits stay local until they are valid, so
- * the API is never asked for impossible parameters.
- */
 export function IndicatorSettingsPanel({ value, onChange }: Props) {
   const [draft, setDraft] = useState(value);
   useEffect(() => setDraft(value), [value]);

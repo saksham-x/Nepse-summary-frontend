@@ -40,7 +40,6 @@ export function Button({ variant = 'primary', busy, className, children, disable
   );
 }
 
-/** Inline error from a failed mutation. */
 export function FormError({ error }: { error: unknown }) {
   if (!error) return null;
   const { title, description } = describeError(error);

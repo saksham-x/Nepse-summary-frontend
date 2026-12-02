@@ -6,7 +6,6 @@ import { useDebouncedValue } from '@/lib/use-debounced-value';
 import { instrumentPath } from '@/app/routes';
 import { useInstrumentSearch } from '../api';
 
-/** Combobox: type a symbol or company name, pick with mouse or arrow keys + Enter. */
 export function SymbolSearch({ autoFocus, className }: { autoFocus?: boolean; className?: string }) {
   const navigate = useNavigate();
   const listId = useId();

@@ -5,7 +5,6 @@ import { InstrumentTable } from '@/features/instruments/components/InstrumentTab
 import { SymbolSearch } from '@/features/instruments/components/SymbolSearch';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
 
-// Carries the charting library and the socket client; load after the page shell.
 const NepseIndexCard = lazy(() => import('@/features/market-index/components/NepseIndexCard').then((m) => ({ default: m.NepseIndexCard })));
 
 export function HomePage() {

@@ -1,9 +1,3 @@
-/**
- * Response shapes of nepse-api /api/v1. Keep in sync with the backend README.
- * Candle `time` values are trading dates 'YYYY-MM-DD' (Asia/Kathmandu calendar);
- * other timestamps are ISO-8601 UTC strings.
- */
-
 export const INTERVALS = ['1d', '1w', '1mo'] as const;
 export type Interval = (typeof INTERVALS)[number];
 
@@ -21,16 +15,12 @@ export interface ApiErrorBody {
   };
 }
 
-// --- health ------------------------------------------------------------------
-
 export interface Health {
   status: 'ok' | 'degraded';
   database: 'up' | 'down';
   uptimeSeconds: number;
   lastSuccessfulSyncAt?: string | null;
 }
-
-// --- instruments ---------------------------------------------------------------
 
 export interface InstrumentSummary {
   symbol: string;
@@ -45,8 +35,6 @@ export interface InstrumentDetails extends InstrumentSummary {
   dailyCandles: { count: number; firstDate: string | null; lastDate: string | null };
   supportedIntervals: Interval[];
 }
-
-// --- market data ---------------------------------------------------------------
 
 export interface Candle {
   time: string;
@@ -106,8 +94,6 @@ export interface QuoteMeta {
 }
 
 export type QuoteResponse = ApiSuccess<Quote, QuoteMeta>;
-
-// --- indicators ----------------------------------------------------------------
 
 export type IndicatorType = 'sma' | 'ema' | 'rsi' | 'macd';
 

@@ -4,7 +4,6 @@ import { Code, EmptyState, ErrorState } from '@/components/ui/States';
 import { instrumentPath } from '@/app/routes';
 import { useInstrumentSearch } from '../api';
 
-/** Browsable instrument list for the home page, filtered by the search box. */
 export function InstrumentTable({ filter }: { filter: string }) {
   const { data, isLoading, error, refetch } = useInstrumentSearch(filter, 50);
 

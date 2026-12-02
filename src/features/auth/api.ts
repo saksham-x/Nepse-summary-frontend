@@ -7,17 +7,14 @@ import type { CurrentUser } from '@/types/portfolio';
 
 export const ME_KEY = ['auth', 'me'] as const;
 
-/** The signed-in user, or null when signed out. */
 export function useMe() {
   return useQuery({
     queryKey: ME_KEY,
-    // /auth/session answers null (not 401) when signed out, so visitors see no error.
     queryFn: ({ signal }) => apiData<CurrentUser | null>('/auth/session', { signal }),
     staleTime: 60_000,
   });
 }
 
-/** Sets the cached user; everything user-specific is refetched for the new identity. */
 function useSetMe() {
   const qc = useQueryClient();
   return (user: CurrentUser | null) => {
@@ -34,11 +31,17 @@ export function useLogin() {
   });
 }
 
+export type RegisterResult =
+  | { pending: true; user: Pick<CurrentUser, 'id' | 'name' | 'email' | 'phone' | 'status'> }
+  | { pending: false; user: CurrentUser };
+
 export function useRegister() {
   const setMe = useSetMe();
   return useMutation({
-    mutationFn: (body: { name: string; email: string; password: string }) => apiSend<CurrentUser>('POST', '/auth/register', body),
-    onSuccess: setMe,
+    mutationFn: (body: { name: string; email: string; phone: string; password: string }) => apiSend<RegisterResult>('POST', '/auth/register', body),
+    onSuccess: (result) => {
+      if (!result.pending) setMe(result.user);
+    },
   });
 }
 
@@ -59,7 +62,6 @@ export function useChangePassword() {
   return useMutation({ mutationFn: (body: { currentPassword: string; newPassword: string }) => apiSend('POST', '/auth/me/password', body) });
 }
 
-/** "Sign in as admin": re-enter the password to unlock the platform admin area. */
 export function useAdminSignIn() {
   const qc = useQueryClient();
   return useMutation({
@@ -79,7 +81,6 @@ export function useAdminSignOut() {
   });
 }
 
-/** Applies the account's saved theme and language once per sign-in. */
 export function AccountPreferencesSync() {
   const me = useMe().data;
   const { setTheme } = usePreferences();

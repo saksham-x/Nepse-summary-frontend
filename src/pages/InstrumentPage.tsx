@@ -8,7 +8,6 @@ import { InstrumentHeader } from '@/features/instruments/components/InstrumentHe
 import { QuoteCard } from '@/features/market-data/components/QuoteCard';
 import { ApiError } from '@/lib/api-client';
 
-/** Reads the symbol from /instrument/*, accepting both NICD83%2F84 and NICD83/84. */
 function useSymbolParam(): string {
   const params = useParams();
   const raw = params['*'] ?? '';

@@ -1,7 +1,3 @@
-/**
- * Member-area strings. English is the source; Nepali must have the same keys
- * (TypeScript enforces it). `{name}` placeholders are filled by t(key, params).
- */
 const en = {
   'nav.home': 'Home',
   'nav.settings': 'Profile & settings',
@@ -24,6 +20,10 @@ const en = {
   'auth.haveAccount': 'Already have an account?',
   'auth.passwordHint': 'At least 8 characters.',
   'auth.publicSite': 'Back to market data',
+  'auth.phone': 'Mobile number',
+  'auth.phoneHint': 'So the admin can reach you, e.g. 98XXXXXXXX.',
+  'auth.pendingTitle': 'Thanks, {name}! Your sign-up is in',
+  'auth.pendingBody': 'An admin will review your account and give you a role. You can log in with {email} once it is approved.',
 
   'home.title': 'Hello, {name}',
   'home.netWorth': 'Your net worth across portfolios',
@@ -261,6 +261,10 @@ const ne: Record<MessageKey, string> = {
   'auth.haveAccount': 'पहिले नै खाता छ?',
   'auth.passwordHint': 'कम्तीमा ८ अक्षर।',
   'auth.publicSite': 'बजार डाटामा फर्कनुहोस्',
+  'auth.phone': 'मोबाइल नम्बर',
+  'auth.phoneHint': 'एडमिनले सम्पर्क गर्न, जस्तै 98XXXXXXXX।',
+  'auth.pendingTitle': 'धन्यवाद, {name}! तपाईंको साइन अप पुग्यो',
+  'auth.pendingBody': 'एडमिनले तपाईंको खाता जाँचेर भूमिका दिनेछन्। स्वीकृत भएपछि {email} बाट लग इन गर्न सक्नुहुन्छ।',
 
   'home.title': 'नमस्ते, {name}',
   'home.netWorth': 'सबै पोर्टफोलियोमा तपाईंको कुल सम्पत्ति',

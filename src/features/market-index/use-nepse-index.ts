@@ -4,11 +4,6 @@ import { applyIndexUpdate, type IndexState, type IndexUpdate } from './lib';
 
 export type ConnectionStatus = 'connecting' | 'live' | 'reconnecting' | 'error';
 
-/**
- * Live NEPSE Index over Socket.IO: the session so far on subscribe, then one
- * pushed update per server poll (every 10 s while the market is open).
- * Re-subscribes after every reconnect and unsubscribes on unmount.
- */
 export function useNepseIndex() {
   const [state, setState] = useState<IndexState>({ snapshot: null, points: [] });
   const [status, setStatus] = useState<ConnectionStatus>('connecting');
@@ -23,7 +18,6 @@ export function useNepseIndex() {
         const res = (await socket.timeout(10_000).emitWithAck('index:subscribe', {})) as SocketAck<IndexState>;
         if (!active) return;
         if (res.ok) {
-          // Keep what we have if the server restarted and has nothing yet.
           setState((prev) => (res.data.snapshot || prev.snapshot === null ? res.data : prev));
           setStatus('live');
           setError(null);

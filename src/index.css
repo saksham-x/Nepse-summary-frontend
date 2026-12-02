@@ -1,7 +1,5 @@
 @import 'tailwindcss';
 
-/* Dark mode follows data-theme on <html>, which the preferences provider sets
-   from the user's choice or the OS setting. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 :root {

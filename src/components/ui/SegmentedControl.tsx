@@ -14,7 +14,6 @@ interface Props<T extends string> {
   size?: 'sm' | 'md';
 }
 
-/** A single-choice button group (radio semantics). */
 export function SegmentedControl<T extends string>({ label, options, value, onChange, size = 'sm' }: Props<T>) {
   return (
     <div role="radiogroup" aria-label={label} className="inline-flex rounded-lg border border-line bg-surface-2 p-0.5">

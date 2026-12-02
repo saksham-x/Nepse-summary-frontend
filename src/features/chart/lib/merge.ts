@@ -1,11 +1,5 @@
 import type { Candle, MacdPoint, ValuePoint } from '@/types/api';
 
-/**
- * Joins pages fetched newest-first into one ascending series. Pages from the
- * backend never overlap, but the chart library requires strictly increasing
- * times, so overlaps are resolved defensively: for a repeated time the value
- * from the newer page wins (it was fetched later, e.g. a finalized candle).
- */
 export function mergePages<T extends { time: string }>(pagesNewestFirst: readonly (readonly T[])[]): T[] {
   const out: T[] = [];
   for (let p = pagesNewestFirst.length - 1; p >= 0; p--) {
@@ -20,7 +14,6 @@ export function mergePages<T extends { time: string }>(pagesNewestFirst: readonl
 
 export const isMacdPoint = (p: ValuePoint | MacdPoint): p is MacdPoint => 'macd' in p;
 
-/** Close-to-close change for each candle, keyed by time (first candle has none). */
 export function closeChanges(candles: readonly Candle[]): Map<string, { change: number; percent: number }> {
   const out = new Map<string, { change: number; percent: number }>();
   for (let i = 1; i < candles.length; i++) {

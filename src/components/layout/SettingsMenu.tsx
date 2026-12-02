@@ -2,7 +2,6 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { usePreferences, type ThemePreference } from '@/features/preferences/preferences-context';
 import type { CandleScheme } from '@/features/chart/lib/chart-theme';
 
-/** Theme and candle-colour preferences, stored per browser. */
 export function SettingsMenu() {
   const { theme, setTheme, candleScheme, setCandleScheme } = usePreferences();
   return (

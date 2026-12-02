@@ -5,7 +5,6 @@ export interface FriendlyError {
   description: string;
 }
 
-/** Maps backend/client error codes to text a user can act on. */
 export function describeError(error: unknown): FriendlyError {
   if (!(error instanceof ApiError)) {
     return { title: 'Something went wrong', description: 'An unexpected error occurred in the app.' };
@@ -33,6 +32,10 @@ export function describeError(error: unknown): FriendlyError {
       return { title: 'Signed out', description: 'Please log in again.' };
     case 'EMAIL_TAKEN':
       return { title: 'Email already registered', description: 'Log in instead, or use another email.' };
+    case 'ACCOUNT_PENDING':
+      return { title: 'Waiting for approval', description: 'An admin still needs to approve your account. Try again once you hear back.' };
+    case 'ACCOUNT_REJECTED':
+      return { title: 'Sign-up not approved', description: error.message };
     case 'ACCOUNT_SUSPENDED':
       return { title: 'Account suspended', description: 'Contact the platform team if you think this is a mistake.' };
     case 'FORBIDDEN':

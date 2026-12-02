@@ -23,10 +23,6 @@ function pick<T extends string>(value: string | null, allowed: readonly T[], fal
   return value !== null && (allowed as readonly string[]).includes(value) ? (value as T) : fallback;
 }
 
-/**
- * Chart + controls for one symbol. Interval, range and chart type live in the
- * URL (?interval=1w&range=1Y&type=line) so a view can be bookmarked or shared.
- */
 export function ChartPanel({ symbol }: { symbol: string }) {
   const [params, setParams] = useSearchParams();
   const interval = pick<Interval>(params.get('interval'), INTERVALS, '1d');

@@ -16,7 +16,6 @@ export function StatTile({ label, value, sub, className }: { label: string; valu
   );
 }
 
-/** Profit/loss: arrow shape + sign carry direction, so it never depends on colour alone. */
 export function PnL({ value, percent, className }: { value: number; percent?: number; className?: string }) {
   const dir = direction(value);
   return (
@@ -49,7 +48,6 @@ export function ExitBadge({ status }: { status: ExitRequest['status'] }) {
   return <StatusBadge status={EXIT_STATUS[status]}>{t(`exit.status.${status}` as MessageKey)}</StatusBadge>;
 }
 
-/** Compact grid cell for the contribution calendar: icon + short label, with full text in the tooltip. */
 const CELL: Record<ContributionStatus, { icon: string; cls: string }> = {
   PAID: { icon: '✓', cls: 'bg-good text-white' },
   PENDING: { icon: '…', cls: 'bg-surface-2 text-ink-1 border border-line' },

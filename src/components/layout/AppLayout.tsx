@@ -7,7 +7,6 @@ import { SettingsMenu } from './SettingsMenu';
 export function AppLayout() {
   const { pathname } = useLocation();
   const onHome = pathname === '/';
-  // Signed-in pages have their own settings page; the chart settings menu is for the public site.
   const inMemberArea = pathname.startsWith('/app') || pathname.startsWith('/platform-admin');
   const hideSearch = onHome || inMemberArea || pathname === '/login' || pathname === '/register';
   return (
@@ -18,7 +17,6 @@ export function AppLayout() {
             <img src="/favicon.svg" alt="" className="size-6" />
             <span className="hidden sm:inline">NEPSE Summary</span>
           </Link>
-          {/* On phones the search gets its own full-width row below the logo and status. */}
           {!hideSearch && <SymbolSearch className="order-last basis-full sm:order-none sm:max-w-md sm:flex-1 sm:basis-auto" />}
           <div className="ml-auto flex items-center gap-2">
             <ApiStatus />

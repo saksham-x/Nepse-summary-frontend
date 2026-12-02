@@ -1,5 +1,3 @@
-/** Response shapes of nepse-api's account and portfolio routes (/auth, /me, /portfolios, /platform). */
-
 export type MemberRole = 'ADMIN' | 'LEADER' | 'MEMBER';
 export type PortfolioType = 'GROUP' | 'SOLO' | 'MANAGED';
 export type Language = 'en' | 'ne';
@@ -16,6 +14,9 @@ export interface CurrentUser {
   email: string;
   name: string;
   phone: string | null;
+  status: 'PENDING' | 'ACTIVE' | 'SUSPENDED' | 'REJECTED';
+  role: { id: number; key: string; name: string } | null;
+  permissions: string[];
   platformRole: 'USER' | 'PLATFORM_ADMIN';
   isPlatformAdmin: boolean;
   adminSessionActive: boolean;

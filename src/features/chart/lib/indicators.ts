@@ -33,7 +33,6 @@ export const INDICATOR_LABELS: Record<IndicatorType, string> = {
   macd: 'MACD',
 };
 
-/** Query parameters the backend expects for each indicator. */
 export function indicatorParams(type: IndicatorType, s: IndicatorSettings): Record<string, number> {
   switch (type) {
     case 'sma':
@@ -54,7 +53,6 @@ export function enabledIndicators(s: IndicatorSettings): IndicatorType[] {
   return (Object.keys(s) as IndicatorType[]).filter((k) => s[k].enabled);
 }
 
-/** Mirrors the backend's validation so invalid settings are never sent. */
 export function validateSettings(s: IndicatorSettings): string | null {
   const ok = (n: number, min: number) => Number.isInteger(n) && n >= min && n <= 500;
   if (!ok(s.sma.period, 1) || !ok(s.ema.period, 1)) return 'SMA/EMA periods must be whole numbers from 1 to 500';

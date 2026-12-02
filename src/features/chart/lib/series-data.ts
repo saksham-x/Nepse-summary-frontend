@@ -1,16 +1,11 @@
 import type { Time } from 'lightweight-charts';
 import type { Candle, MacdPoint, ValuePoint } from '@/types/api';
 
-/** Converts a hex color to rgba() with the given alpha. */
 export function withAlpha(hex: string, alpha: number): string {
   const n = Number.parseInt(hex.replace('#', ''), 16);
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
 }
 
-/**
- * Normalizes a chart Time back to the API's 'YYYY-MM-DD' key. The library may
- * hand back the original string, a BusinessDay object, or a UTC timestamp.
- */
 export function timeKey(t: Time): string {
   if (typeof t === 'string') return t;
   if (typeof t === 'number') return new Date(t * 1000).toISOString().slice(0, 10);

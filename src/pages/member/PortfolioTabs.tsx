@@ -37,8 +37,6 @@ function Loading<T>({ q, children }: { q: { isPending: boolean; error: unknown; 
   return <>{children(q.data as T)}</>;
 }
 
-// --- dashboard -------------------------------------------------------------------
-
 export function OverviewTab() {
   const { t } = useT();
   const { id, summary } = usePortfolioOutlet();
@@ -126,8 +124,6 @@ export function OverviewTab() {
     </div>
   );
 }
-
-// --- deposit ---------------------------------------------------------------------
 
 function Detail({ label, value }: { label: string; value: string | null }) {
   if (!value) return null;
@@ -291,8 +287,6 @@ export function DepositTab() {
   );
 }
 
-// --- contributions ---------------------------------------------------------------
-
 export function ContributionsTab() {
   const { t } = useT();
   const { id } = usePortfolioOutlet();
@@ -357,8 +351,6 @@ export function ContributionsTab() {
     </div>
   );
 }
-
-// --- holdings --------------------------------------------------------------------
 
 export function HoldingsTab() {
   const { t } = useT();
@@ -503,8 +495,6 @@ export function HoldingDetailPage() {
   );
 }
 
-// --- activity --------------------------------------------------------------------
-
 export function ActivityTab() {
   const { t } = useT();
   const { id } = usePortfolioOutlet();
@@ -536,8 +526,6 @@ export function ActivityTab() {
   );
 }
 
-// --- statements ------------------------------------------------------------------
-
 export function StatementsTab() {
   const { t } = useT();
   const { id } = usePortfolioOutlet();
@@ -560,8 +548,6 @@ export function StatementsTab() {
     </Card>
   );
 }
-
-// --- exit ------------------------------------------------------------------------
 
 export function ExitTab() {
   const { t } = useT();
@@ -628,8 +614,6 @@ export function ExitTab() {
     </Loading>
   );
 }
-
-// --- members ---------------------------------------------------------------------
 
 export function MembersTab() {
   const { t } = useT();

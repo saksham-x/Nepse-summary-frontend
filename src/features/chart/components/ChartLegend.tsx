@@ -20,10 +20,6 @@ function Swatch({ color, dashed }: { color: string; dashed?: boolean }) {
   return <span aria-hidden className="inline-block h-0.5 w-3.5 rounded-full" style={dashed ? { borderTop: `2px dashed ${color}` } : { background: color }} />;
 }
 
-/**
- * Values at the crosshair (or the latest candle when not hovering). Doubles as
- * the series legend: every line has a swatch, a name and its value.
- */
 export function ChartLegend({ candles, indicators, titles, hoverTime, colors, chartType }: Props) {
   const index = useMemo(() => new Map(candles.map((c) => [c.time, c])), [candles]);
   const changes = useMemo(() => closeChanges(candles), [candles]);

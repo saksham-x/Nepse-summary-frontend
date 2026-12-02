@@ -7,7 +7,6 @@ import { useLogin, useMe, useRegister } from '@/features/auth/api';
 import { useT } from '@/features/i18n/i18n';
 import type { CurrentUser } from '@/types/portfolio';
 
-/** Only same-site paths are honoured as ?next=, never a full URL. */
 const safeNext = (next: string | null) => (next && next.startsWith('/') && !next.startsWith('//') ? next : '/app');
 
 function AuthShell({ title, children, footer }: { title: string; children: ReactNode; footer: ReactNode }) {
@@ -26,10 +25,6 @@ function AuthShell({ title, children, footer }: { title: string; children: React
   );
 }
 
-/**
- * After logging in, platform admins are offered "Sign in as admin" alongside
- * going to their portfolios; everyone else goes straight on.
- */
 function SignedIn({ user, next }: { user: CurrentUser; next: string }) {
   const { t } = useT();
   const navigate = useNavigate();
@@ -88,9 +83,17 @@ export function RegisterPage() {
   const register = useRegister();
   const [params] = useSearchParams();
   const next = safeNext(params.get('next'));
-  const [form, setForm] = useState({ name: '', email: '', password: '' });
+  const [form, setForm] = useState({ name: '', email: params.get('email') ?? '', phone: '', password: '' });
 
   if (me.data) return <SignedIn user={me.data} next={next} />;
+  if (register.data?.pending) {
+    const { name, email } = register.data.user;
+    return (
+      <AuthShell title={t('auth.pendingTitle', { name })} footer={<Link to="/login" className="text-accent underline">{t('nav.logIn')}</Link>}>
+        <p className="text-sm text-ink-2">{t('auth.pendingBody', { email })}</p>
+      </AuthShell>
+    );
+  }
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
   const submit = (e: FormEvent) => {
@@ -105,6 +108,9 @@ export function RegisterPage() {
         </Field>
         <Field label={t('auth.email')}>
           <Input type="email" autoComplete="email" value={form.email} onChange={set('email')} required />
+        </Field>
+        <Field label={t('auth.phone')} hint={t('auth.phoneHint')}>
+          <Input type="tel" autoComplete="tel" inputMode="tel" value={form.phone} onChange={set('phone')} required minLength={7} maxLength={30} pattern="\+?[0-9][0-9 \-]{5,28}" />
         </Field>
         <Field label={t('auth.password')} hint={t('auth.passwordHint')}>
           <Input type="password" autoComplete="new-password" value={form.password} onChange={set('password')} required minLength={8} />

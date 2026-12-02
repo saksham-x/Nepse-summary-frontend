@@ -19,7 +19,6 @@ import { formatInstantNpt, formatPrice, formatRs } from '@/lib/format';
 function useAdminSessionGuard(error: unknown) {
   const qc = useQueryClient();
   useEffect(() => {
-    // The admin session timed out: refresh the user so the sign-in prompt shows.
     if (error instanceof ApiError && error.code === 'ADMIN_SESSION_REQUIRED') void qc.invalidateQueries({ queryKey: ME_KEY });
   }, [error, qc]);
 }
@@ -41,7 +40,6 @@ const TABS = [
   { to: 'billing', label: 'Plans & billing' },
 ];
 
-/** /platform-admin: platform admins only, after "Sign in as admin". */
 export function PlatformLayout() {
   const me = useMe().data!;
   const signOut = useAdminSignOut();

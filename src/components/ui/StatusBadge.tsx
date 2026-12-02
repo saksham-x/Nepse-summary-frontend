@@ -19,7 +19,6 @@ const ICON: Record<Status, string> = {
   neutral: '•',
 };
 
-/** Status is always shown as icon + label; the color is never the only signal. */
 export function StatusBadge({ status, children, title }: { status: Status; children: ReactNode; title?: string }) {
   return (
     <span title={title} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-2 py-0.5 text-xs font-medium text-ink-2">

@@ -17,11 +17,9 @@ import type {
   Transaction,
 } from '@/types/portfolio';
 
-/** Every member query key starts with 'member' so signing out clears them all. */
 const key = (...parts: (string | number)[]) => ['member', ...parts] as const;
 const base = (id: number) => `/portfolios/${id}`;
 
-/** Same-origin URL for files (PDFs, screenshots): links and <img> send the session cookie. */
 export const fileUrl = (portfolioId: number, path: string) => buildUrl(`${base(portfolioId)}${path}`);
 
 export const useHome = () => useQuery({ queryKey: key('home'), queryFn: ({ signal }) => apiData<MemberHome>('/me/home', { signal }) });

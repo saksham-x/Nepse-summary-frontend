@@ -15,7 +15,6 @@ const snapshot = (value: number): IndexSnapshot => ({
   marketOpen: true,
 });
 
-// 2024-06-12 11:15 NPT
 const T = Date.parse('2024-06-12T05:30:00Z') / 1000;
 const state = (...values: number[]): IndexState => ({ snapshot: snapshot(values.at(-1) ?? 0), points: values.map((value, i) => ({ time: T + i * 10, value })) });
 
@@ -38,7 +37,6 @@ describe('applyIndexUpdate', () => {
   });
 
   it('uses the Kathmandu calendar date', () => {
-    // 18:30 UTC is 00:15 the next day in Kathmandu.
     expect(nptDate(Date.parse('2024-06-12T18:30:00Z') / 1000)).toBe('2024-06-13');
   });
 });

@@ -12,11 +12,6 @@ interface Line {
   values: { date: string; value: number }[];
 }
 
-/**
- * Value over time against money put in, on one Rs axis. Uses the validated
- * blue/orange series pair; the legend above names both lines and shows the
- * values under the crosshair.
- */
 export function GrowthChart({ points, mode }: { points: GrowthPoint[]; mode: 'group' | 'mine' }) {
   const { t } = useT();
   const { resolvedTheme, candleScheme } = usePreferences();
@@ -79,10 +74,6 @@ export function GrowthChart({ points, mode }: { points: GrowthPoint[]; mode: 'gr
   );
 }
 
-/**
- * Horizontal bars, one hue: bar length is the only encoding, and each bar is
- * labelled directly with its name, value and share.
- */
 export function BreakdownBars({ items, total, label }: { items: { key: string; label: string; value: number }[]; total: number; label: string }) {
   const max = Math.max(...items.map((i) => i.value), 1);
   return (

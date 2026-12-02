@@ -89,7 +89,6 @@ export const useReports = (status: string) =>
 export const useAudit = (action: string) =>
   useQuery({ queryKey: key('audit', action), queryFn: ({ signal }) => apiGet<{ data: AuditEntry[] }>('/platform/audit', { params: { action: action || undefined, limit: 100 }, signal }) });
 
-/** One mutation hook for every platform write; refreshes all platform queries afterwards. */
 export function usePlatformAction() {
   const qc = useQueryClient();
   return useMutation({

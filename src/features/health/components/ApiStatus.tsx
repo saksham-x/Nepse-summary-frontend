@@ -2,7 +2,6 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { formatAge, ageSince, formatInstantNpt } from '@/lib/format';
 import { useHealth } from '../api';
 
-/** Compact backend status for the header: API reachable, database up, last sync age. */
 export function ApiStatus() {
   const { data, isLoading, isError } = useHealth();
 

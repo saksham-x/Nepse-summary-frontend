@@ -23,7 +23,6 @@ import { useNepseIndex, type ConnectionStatus } from '../use-nepse-index';
 
 const CHART_HEIGHT = 300;
 
-/** lightweight-charts shows times as UTC, so candles are shifted to read as Nepal time. */
 const toChartCandle = (c: IndexCandle) => ({ ...c, time: (c.time + NPT_OFFSET_SECONDS) as UTCTimestamp });
 
 function LiveBadge({ status, snapshot }: { status: ConnectionStatus; snapshot: IndexSnapshot | null }) {
@@ -48,7 +47,6 @@ function LiveBadge({ status, snapshot }: { status: ConnectionStatus; snapshot: I
   );
 }
 
-/** Seconds since `iso`, re-rendered every second so "updated Xs ago" keeps counting. */
 function useAge(iso: string | undefined): number | null {
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
@@ -65,7 +63,6 @@ function IndexChart({ points, previousClose }: { points: IndexPoint[]; previousC
   const chartRef = useRef<IChartApi | null>(null);
   const seriesRef = useRef<ISeriesApi<'Candlestick'> | null>(null);
   const priceLineRef = useRef<IPriceLine | null>(null);
-  /** What the series currently holds, to update the newest candle instead of resetting. */
   const renderedRef = useRef<{ first: number; count: number } | null>(null);
   const candles = useMemo(() => toIndexCandles(points), [points]);
 
@@ -111,7 +108,6 @@ function IndexChart({ points, previousClose }: { points: IndexPoint[]; previousC
     };
   }, [colors]);
 
-  // Dashed reference line at the previous close.
   useEffect(() => {
     const series = seriesRef.current;
     if (!series) return;
@@ -129,7 +125,6 @@ function IndexChart({ points, previousClose }: { points: IndexPoint[]; previousC
     const rendered = renderedRef.current;
     const last = candles[candles.length - 1];
     const sameSeries = rendered && last && candles[0]?.time === rendered.first;
-    // Newest candle changed or one was appended: update in place so it ticks live.
     if (sameSeries && (candles.length === rendered.count + 1 || candles.length === rendered.count)) {
       series.update(toChartCandle(last));
     } else {
@@ -145,7 +140,6 @@ function IndexChart({ points, previousClose }: { points: IndexPoint[]; previousC
   return <div ref={containerRef} role="img" aria-label={summary} style={{ height: CHART_HEIGHT }} className="w-full" />;
 }
 
-/** Headline value that briefly flashes up/down colour whenever it changes. */
 function FlashingValue({ value }: { value: number }) {
   const { resolvedTheme, candleScheme } = usePreferences();
   const colors = chartColors(resolvedTheme, candleScheme);
@@ -168,7 +162,6 @@ function FlashingValue({ value }: { value: number }) {
   );
 }
 
-/** Dashboard card: live NEPSE Index value and today's intraday chart, pushed over Socket.IO. */
 export function NepseIndexCard() {
   const { snapshot, points, status, error } = useNepseIndex();
   const age = useAge(snapshot?.asOf);

@@ -1,16 +1,3 @@
-/**
- * Chart colors. Canvas rendering can't read CSS variables, so the values are
- * mirrored from src/index.css.
- *
- * Validated with the data-viz palette checker (light surface #fcfcfb, dark #1a1a19):
- * - Overlay/indicator pair blue + orange passes every check in both modes.
- * - Conventional green/red candles FAIL colour-vision-deficiency separation
- *   (ΔE 4.1, deuteranopia). They are kept as the default because NEPSE users
- *   expect them (solid TradingView-style bodies); users who need it can switch
- *   to the "colour-blind safe" scheme, which uses
- *   blue/red, which passes (ΔE 21.6 light / 19.2 dark).
- */
-
 export type ResolvedTheme = 'light' | 'dark';
 export type CandleScheme = 'conventional' | 'colorblind';
 

@@ -4,7 +4,6 @@ import { formatInteger, formatPrice, formatTradeDate } from '@/lib/format';
 import type { Candle } from '@/types/api';
 import { closeChanges } from '../lib/merge';
 
-/** Table view of the loaded candles, newest first: the accessible alternative to the chart. */
 export function CandleTable({ candles, hasMore, isLoadingOlder, onLoadOlder }: { candles: Candle[]; hasMore: boolean; isLoadingOlder: boolean; onLoadOlder: () => void }) {
   const rows = useMemo(() => [...candles].reverse(), [candles]);
   const changes = useMemo(() => closeChanges(candles), [candles]);
