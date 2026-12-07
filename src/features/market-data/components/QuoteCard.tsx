@@ -7,6 +7,29 @@ import { ApiError } from '@/lib/api-client';
 import { formatAge, formatCompact, formatInstantNpt, formatInteger, formatPrice, formatTradeDate } from '@/lib/format';
 import type { QuoteMeta } from '@/types/api';
 import { useQuote } from '../api';
+import { useRefreshSymbol, type LiveStatus } from '../use-live-symbol';
+
+const LIVE: Record<LiveStatus, { status: 'good' | 'warning' | 'neutral' | 'critical'; label: string; title: string }> = {
+  live: { status: 'good', label: 'Live', title: 'Prices are pushed from the server as they change (about every 10 s while the market is open)' },
+  connecting: { status: 'neutral', label: 'Connecting…', title: 'Opening the live connection' },
+  reconnecting: { status: 'warning', label: 'Reconnecting…', title: 'Live connection lost; checking every minute meanwhile' },
+  error: { status: 'critical', label: 'Live off', title: 'The live feed is unavailable; checking every minute meanwhile' },
+};
+
+function RefreshButton({ onClick, busy }: { onClick: () => void; busy: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={busy}
+      title="Fetch the latest price from NEPSE now"
+      className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface-1 px-2.5 py-1 text-xs font-medium text-ink-1 hover:bg-surface-2 disabled:cursor-wait disabled:opacity-70"
+    >
+      {busy ? <Spinner className="size-3" label="Refreshing" /> : <span aria-hidden>↻</span>}
+      {busy ? 'Refreshing…' : 'Refresh'}
+    </button>
+  );
+}
 
 function Freshness({ meta }: { meta: QuoteMeta }) {
   const f = meta.freshness;
@@ -29,13 +52,15 @@ function Freshness({ meta }: { meta: QuoteMeta }) {
   );
 }
 
-export function QuoteCard({ symbol }: { symbol: string }) {
+export function QuoteCard({ symbol, live }: { symbol: string; live?: LiveStatus }) {
   const { data, isLoading, error, isFetching, refetch } = useQuote(symbol);
+  const { refresh, isRefreshing, error: refreshError } = useRefreshSymbol(symbol);
 
   if (isLoading) {
     return (
       <Card className="p-4">
-        <Skeleton className="h-9 w-40" />
+        <div className="flex items-center gap-2 text-xs text-ink-3"><Spinner className="size-3" /> Loading latest price…</div>
+        <Skeleton className="mt-2 h-9 w-40" />
         <Skeleton className="mt-3 h-4 w-64" />
       </Card>
     );
@@ -48,7 +73,9 @@ export function QuoteCard({ symbol }: { symbol: string }) {
         {noQuote ? (
           <div className="p-4 text-sm text-ink-2">
             <p className="font-semibold text-ink-1">No quote stored yet</p>
-            <p className="mt-1">Run <Code>npm run sync '--' --symbols {symbol}</Code> in nepse-api.</p>
+            <p className="mt-1">Fetch it now, or run <Code>npm run sync '--' --symbols {symbol}</Code> in nepse-api.</p>
+            <div className="mt-3"><RefreshButton onClick={refresh} busy={isRefreshing} /></div>
+            {refreshError && <p className="mt-2 text-xs text-critical">Couldn't reach NEPSE. Try again in a moment.</p>}
           </div>
         ) : (
           <ErrorState error={error} onRetry={() => void refetch()} compact />
@@ -77,7 +104,11 @@ export function QuoteCard({ symbol }: { symbol: string }) {
           <ChangeIndicator change={q.change} percent={q.changePercent} className="mt-1 text-sm" />
         </div>
         <div className="flex flex-col items-end gap-2">
-          <Freshness meta={data.meta} />
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {live && <StatusBadge status={LIVE[live].status} title={LIVE[live].title}>{LIVE[live].label}</StatusBadge>}
+            <Freshness meta={data.meta} />
+            <RefreshButton onClick={refresh} busy={isRefreshing} />
+          </div>
           <span className="flex items-center gap-1.5 text-[11px] text-ink-3">
             {isFetching && <Spinner className="size-3" label="Refreshing quote" />}
             Source time {formatInstantNpt(q.sourceUpdatedAt)}
@@ -92,7 +123,10 @@ export function QuoteCard({ symbol }: { symbol: string }) {
           </div>
         ))}
       </dl>
-      {error && <p className="mt-2 text-xs text-ink-3">Latest refresh failed; showing the last successful response.</p>}
+      {(error || refreshError) && <p className="mt-2 text-xs text-ink-3">Latest refresh failed; showing the last successful response.</p>}
+      {data.meta.refresh.attempted && data.meta.refresh.succeeded === false && (
+        <p className="mt-2 text-xs text-ink-3">NEPSE didn't answer just now ({data.meta.refresh.errorCode}); showing stored data.</p>
+      )}
     </Card>
   );
 }

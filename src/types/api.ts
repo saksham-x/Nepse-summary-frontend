@@ -64,7 +64,14 @@ export interface SeriesMeta {
   lastSuccessfulSyncAt: string | null;
 }
 
-export type CandlesResponse = ApiSuccess<Candle[], SeriesMeta & { format: 'ohlcv' }>;
+/** Whether the API has NEPSE's last year of daily candles for the symbol (market/graphdata). */
+export type HistoryStatus =
+  | { state: 'off' }
+  | { state: 'fresh' | 'imported'; importedAt: string; oldest: string | null; newest: string | null; inserted: number; updated: number }
+  | { state: 'pending' }
+  | { state: 'failed'; errorCode: string };
+
+export type CandlesResponse = ApiSuccess<Candle[], SeriesMeta & { format: 'ohlcv'; history?: HistoryStatus }>;
 
 export interface Quote {
   symbol: string;

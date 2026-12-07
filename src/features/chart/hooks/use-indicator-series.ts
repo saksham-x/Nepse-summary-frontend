@@ -19,22 +19,23 @@ interface Args {
   symbol: string;
   interval: Interval;
   from?: string;
+  to?: string;
   pageParams: readonly (string | undefined)[];
   types: readonly IndicatorType[];
   settings: IndicatorSettings;
 }
 
-export function useIndicatorSeries({ symbol, interval, from, pageParams, types, settings }: Args): IndicatorSeries[] {
+export function useIndicatorSeries({ symbol, interval, from, to, pageParams, types, settings }: Args): IndicatorSeries[] {
   const requests = types.flatMap((type) =>
     pageParams.map((before) => ({ type, before, params: indicatorParams(type, settings) })),
   );
 
   const results = useQueries({
     queries: requests.map((r) => ({
-      queryKey: ['indicator', symbol, interval, from ?? 'all', r.type, r.params, r.before ?? 'latest'],
+      queryKey: ['indicator', symbol, interval, from ?? 'all', to ?? 'now', r.type, r.params, r.before ?? 'latest'],
       queryFn: ({ signal }: { signal: AbortSignal }) =>
         apiGet<IndicatorResponse>(`/indicators/${symbolPath(symbol)}`, {
-          params: { type: r.type, interval, from, before: r.before, limit: config.candlePageSize, ...r.params },
+          params: { type: r.type, interval, from, to, before: r.before, limit: config.candlePageSize, ...r.params },
           signal,
         }),
       staleTime: 60_000,

@@ -6,6 +6,7 @@ import { ChartPanel } from '@/features/chart/components/ChartPanel';
 import { useInstrument } from '@/features/instruments/api';
 import { InstrumentHeader } from '@/features/instruments/components/InstrumentHeader';
 import { QuoteCard } from '@/features/market-data/components/QuoteCard';
+import { useLiveSymbol } from '@/features/market-data/use-live-symbol';
 import { ApiError } from '@/lib/api-client';
 
 function useSymbolParam(): string {
@@ -21,6 +22,7 @@ function useSymbolParam(): string {
 export function InstrumentPage() {
   const symbol = useSymbolParam();
   const instrument = useInstrument(symbol);
+  const live = useLiveSymbol(symbol);
 
   useEffect(() => {
     document.title = `${symbol} · NEPSE Summary`;
@@ -46,7 +48,7 @@ export function InstrumentPage() {
   return (
     <div className="space-y-4">
       <InstrumentHeader instrument={instrument.data} />
-      <QuoteCard symbol={symbol} />
+      <QuoteCard symbol={symbol} live={live.status} />
       <ChartPanel symbol={symbol} />
     </div>
   );

@@ -7,19 +7,21 @@ export interface CandleQuery {
   symbol: string;
   interval: Interval;
   from?: string;
+  to?: string;
   limit?: number;
 }
 
 export const getCandles = (q: CandleQuery & { before?: string }, signal?: AbortSignal) =>
   apiGet<CandlesResponse>(`/market-data/${symbolPath(q.symbol)}/candles`, {
-    params: { interval: q.interval, from: q.from, before: q.before, limit: q.limit ?? config.candlePageSize },
+    params: { interval: q.interval, from: q.from, to: q.to, before: q.before, limit: q.limit ?? config.candlePageSize },
     signal,
   });
 
-export const getQuote = (symbol: string, signal?: AbortSignal) =>
-  apiGet<QuoteResponse>(`/market-data/${symbolPath(symbol)}/quote`, { signal });
+/** `refresh` asks the API to fetch the symbol from NEPSE before answering (the refresh button). */
+export const getQuote = (symbol: string, signal?: AbortSignal, refresh = false) =>
+  apiGet<QuoteResponse>(`/market-data/${symbolPath(symbol)}/quote`, { params: { refresh: refresh || undefined }, signal });
 
-export const candleQueryKey = (q: CandleQuery) => ['candles', q.symbol, q.interval, q.from ?? 'all', q.limit ?? config.candlePageSize] as const;
+export const candleQueryKey = (q: CandleQuery) => ['candles', q.symbol, q.interval, q.from ?? 'all', q.to ?? 'now', q.limit ?? config.candlePageSize] as const;
 
 export function useCandleHistory(q: CandleQuery) {
   return useInfiniteQuery({
