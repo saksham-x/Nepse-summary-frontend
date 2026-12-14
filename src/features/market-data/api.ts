@@ -17,7 +17,6 @@ export const getCandles = (q: CandleQuery & { before?: string }, signal?: AbortS
     signal,
   });
 
-/** `refresh` asks the API to fetch the symbol from NEPSE before answering (the refresh button). */
 export const getQuote = (symbol: string, signal?: AbortSignal, refresh = false) =>
   apiGet<QuoteResponse>(`/market-data/${symbolPath(symbol)}/quote`, { params: { refresh: refresh || undefined }, signal });
 

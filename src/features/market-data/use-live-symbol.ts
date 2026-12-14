@@ -6,7 +6,7 @@ import { getQuote } from './api';
 
 export type LiveStatus = 'connecting' | 'live' | 'reconnecting' | 'error';
 
-interface MarketStatus {
+export interface MarketStatus {
   isOpen: boolean;
   rawStatus: string;
   asOf: string | null;
@@ -19,15 +19,8 @@ interface LiveSnapshot {
   candle: Candle | null;
 }
 
-/** Everything the chart draws for a symbol: candles at every interval and range, and indicators. */
 const chartKeys = (symbol: string) => [['candles', symbol], ['indicator', symbol]] as const;
 
-/**
- * Subscribes to the server's live feed for one symbol. While the market is open
- * the server polls NEPSE about every 10 s and pushes a snapshot when anything
- * changes; this writes it straight into the quote cache and reloads the chart
- * when the session's candle moved. The quote's REST polling stays on as a fallback.
- */
 export function useLiveSymbol(symbol: string) {
   const qc = useQueryClient();
   const [status, setStatus] = useState<LiveStatus>('connecting');
@@ -110,10 +103,6 @@ export function useLiveSymbol(symbol: string) {
   return { status, market, lastUpdateAt };
 }
 
-/**
- * The refresh button: asks the API to fetch this symbol from NEPSE now, then
- * reloads the quote, the chart and the sync badge.
- */
 export function useRefreshSymbol(symbol: string) {
   const qc = useQueryClient();
   const mutation = useMutation({

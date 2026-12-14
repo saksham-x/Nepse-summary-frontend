@@ -28,7 +28,7 @@ export function CandleTable({ candles, hasMore, isLoadingOlder, onLoadOlder }: {
             const ch = changes.get(c.time);
             return (
               <tr key={c.time} className="border-b border-line text-right last:border-0 hover:bg-surface-2">
-                <th scope="row" className="px-4 py-1.5 text-left font-normal text-ink-1">
+                <th scope="row" className="px-4 py-1.5 text-left font-normal whitespace-nowrap text-ink-1">
                   {formatTradeDate(c.time)}
                   {c.provisional && <span className="ml-2 text-[10px] uppercase tracking-wide text-ink-3">provisional</span>}
                 </th>

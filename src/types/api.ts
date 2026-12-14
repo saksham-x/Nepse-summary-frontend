@@ -64,7 +64,6 @@ export interface SeriesMeta {
   lastSuccessfulSyncAt: string | null;
 }
 
-/** Whether the API has NEPSE's last year of daily candles for the symbol (market/graphdata). */
 export type HistoryStatus =
   | { state: 'off' }
   | { state: 'fresh' | 'imported'; importedAt: string; oldest: string | null; newest: string | null; inserted: number; updated: number }

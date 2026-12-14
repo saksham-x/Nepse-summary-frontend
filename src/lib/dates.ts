@@ -19,7 +19,6 @@ export function subtractDays(date: string, days: number): string {
 
 export const RANGE_PRESETS = ['1W', '1M', '3M', '6M', 'YTD', '1Y', '3Y', 'ALL'] as const;
 export type RangePreset = (typeof RANGE_PRESETS)[number];
-/** A preset, or 'CUSTOM' when the user picked their own From/To dates. */
 export type RangeChoice = RangePreset | 'CUSTOM';
 
 const PRESET_MONTHS: Partial<Record<RangePreset, number>> = { '1M': 1, '3M': 3, '6M': 6, '1Y': 12, '3Y': 36 };

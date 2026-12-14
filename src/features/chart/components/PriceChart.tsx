@@ -46,7 +46,7 @@ interface SeriesRefs {
   macd?: { macd: ISeriesApi<'Line'>; signal: ISeriesApi<'Line'>; histogram: ISeriesApi<'Histogram'> };
 }
 
-const BASE_HEIGHT = 440;
+const BASE_HEIGHT = 520;
 const EXTRA_PANE_HEIGHT = 150;
 const LOAD_OLDER_THRESHOLD = 20;
 
@@ -88,7 +88,7 @@ export function PriceChart({ candles, indicators, titles, chartType, viewKey, in
         vertLine: { color: colors.crosshair, labelBackgroundColor: colors.crosshair },
         horzLine: { color: colors.crosshair, labelBackgroundColor: colors.crosshair },
       },
-      rightPriceScale: { borderColor: colors.border },
+      rightPriceScale: { borderColor: colors.border, scaleMargins: { top: 0.12, bottom: 0.06 } },
       timeScale: { borderColor: colors.border, rightOffset: 10, minBarSpacing: 0.5 },
       localization: { locale: 'en-GB', dateFormat: 'dd MMM yyyy' },
     });
