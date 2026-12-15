@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { apiGet, symbolPath } from '@/lib/api-client';
-import type { SignalsResponse } from '@/types/api';
+import type { SignalScanResponse, SignalsResponse } from '@/types/api';
 
 export const signalsQueryKey = (symbol: string) => ['signals', symbol] as const;
 
@@ -11,5 +11,23 @@ export function useSignals(symbol: string) {
     queryKey: signalsQueryKey(symbol),
     queryFn: ({ signal }) => getSignals(symbol, signal),
     staleTime: 5 * 60_000,
+  });
+}
+
+export interface ScanFilters {
+  sector?: string;
+  /** Minimum average daily turnover in NPR; the server default applies when omitted. */
+  minTurnover?: number;
+}
+
+export const getSignalScan = (f: ScanFilters, signal?: AbortSignal) =>
+  apiGet<SignalScanResponse>('/signals/scan', { params: { sector: f.sector, minTurnover: f.minTurnover }, signal });
+
+export function useSignalScan(f: ScanFilters) {
+  return useQuery({
+    queryKey: ['signals-scan', f.sector ?? 'all', f.minTurnover ?? 'default'],
+    queryFn: ({ signal }) => getSignalScan(f, signal),
+    staleTime: 60_000,
+    placeholderData: (prev) => prev,
   });
 }

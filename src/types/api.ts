@@ -154,6 +154,7 @@ export interface SignalEvaluation {
   counts: { bullish: number; neutral: number; bearish: number; unavailable: number };
   rules: SignalRule[];
   levels: { atr14: number; atrPercent: number; stopLoss: number } | null;
+  adjustments: { exDate: string; kind: 'BONUS' | 'RIGHT'; label: string; factor: number }[];
   warnings: SignalWarning[];
 }
 
@@ -161,3 +162,47 @@ export type SignalsResponse = ApiSuccess<
   SignalEvaluation,
   { symbol: string; interval: '1d'; source: string; adjusted: boolean; basis: 'closed-sessions'; excludedProvisional: number; historyBars: number; disclaimer: string }
 >;
+
+export type ScanList = 'buy' | 'holdNearBuy' | 'hold' | 'holdNearSell' | 'sell';
+export type ScanSkipReason = 'INSUFFICIENT_DATA' | 'PRICE_ADJUSTMENT' | 'NOT_TRADED_RECENTLY' | 'LOW_LIQUIDITY' | 'LIMITED_HISTORY';
+
+export interface ScanRow {
+  symbol: string;
+  name: string | null;
+  sector: string | null;
+  signal: SignalLabel;
+  score: number;
+  previousSignal: SignalLabel | null;
+  previousScore: number | null;
+  changed: boolean;
+  close: number;
+  changePercent: number | null;
+  avgTurnover: number;
+  activeSessions: number;
+  counts: SignalEvaluation['counts'];
+  adjustments: { exDate: string; label: string }[];
+  truncated: boolean;
+  coverage: number;
+  reasons: string[];
+  against: string[];
+}
+
+export interface ScanMeta {
+  asOf: string | null;
+  source: string;
+  interval: '1d';
+  sector: string | null;
+  sectors: string[];
+  scanned: number;
+  ranked: number;
+  changedToday: number;
+  skipped: { total: number; byReason: Record<ScanSkipReason, number>; items: { symbol: string; reason: ScanSkipReason; detail: string }[] };
+  thresholds: { minTurnover: number; defaultMinTurnover: number; turnoverPresets: number[]; minActiveSessions: number; window: number };
+  adjustedStocks: number;
+  computedAt: string;
+  durationMs: number;
+  cached: boolean;
+  disclaimer: string;
+}
+
+export type SignalScanResponse = ApiSuccess<Record<ScanList, { total: number; items: ScanRow[] }>, ScanMeta>;

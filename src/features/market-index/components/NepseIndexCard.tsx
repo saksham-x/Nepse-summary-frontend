@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CandlestickSeries,
+  HistogramSeries,
   ColorType,
   CrosshairMode,
   LineStyle,
@@ -8,17 +9,23 @@ import {
   type IChartApi,
   type IPriceLine,
   type ISeriesApi,
+  type Time,
   type UTCTimestamp,
 } from 'lightweight-charts';
 import { Card } from '@/components/ui/Card';
 import { ChangeIndicator } from '@/components/ui/ChangeIndicator';
 import { Skeleton, Spinner } from '@/components/ui/Spinner';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { ErrorState } from '@/components/ui/States';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { chartColors } from '@/features/chart/lib/chart-theme';
 import { withAlpha } from '@/features/chart/lib/series-data';
 import { usePreferences } from '@/features/preferences/preferences-context';
+import { presetFrom } from '@/lib/dates';
 import { ageSince, formatAge, formatInstantNpt, formatPrice } from '@/lib/format';
-import { NPT_OFFSET_SECONDS, toIndexCandles, type IndexCandle, type IndexPoint, type IndexSnapshot } from '../lib';
+import { readStored, writeStored } from '@/lib/storage';
+import { useIndexHistory } from '../api';
+import { NPT_OFFSET_SECONDS, toIndexCandles, withTodayCandle, type IndexCandle, type IndexDailyCandle, type IndexPoint, type IndexSnapshot } from '../lib';
 import { useNepseIndex, type ConnectionStatus } from '../use-nepse-index';
 
 const CHART_HEIGHT = 300;
@@ -140,6 +147,97 @@ function IndexChart({ points, previousClose }: { points: IndexPoint[]; previousC
   return <div ref={containerRef} role="img" aria-label={summary} style={{ height: CHART_HEIGHT }} className="w-full" />;
 }
 
+function IndexHistoryChart({ candles }: { candles: IndexDailyCandle[] }) {
+  const { resolvedTheme, candleScheme } = usePreferences();
+  const colors = useMemo(() => chartColors(resolvedTheme, candleScheme), [resolvedTheme, candleScheme]);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const chartRef = useRef<IChartApi | null>(null);
+  const seriesRef = useRef<{ price: ISeriesApi<'Candlestick'>; volume: ISeriesApi<'Histogram'> } | null>(null);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const chart = createChart(container, {
+      autoSize: true,
+      layout: {
+        background: { type: ColorType.Solid, color: colors.surface },
+        textColor: colors.text,
+        fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif',
+        fontSize: 11,
+      },
+      grid: { vertLines: { color: colors.grid }, horzLines: { color: colors.grid } },
+      crosshair: {
+        mode: CrosshairMode.Normal,
+        vertLine: { color: colors.crosshair, labelBackgroundColor: colors.crosshair },
+        horzLine: { color: colors.crosshair, labelBackgroundColor: colors.crosshair },
+      },
+      rightPriceScale: { borderColor: colors.border, scaleMargins: { top: 0.08, bottom: 0.22 } },
+      timeScale: { borderColor: colors.border, rightOffset: 2 },
+      localization: { locale: 'en-GB' },
+      handleScroll: false,
+      handleScale: false,
+    });
+    const price = chart.addSeries(CandlestickSeries, {
+      upColor: colors.up,
+      downColor: colors.down,
+      borderUpColor: colors.up,
+      borderDownColor: colors.down,
+      wickUpColor: colors.up,
+      wickDownColor: colors.down,
+      priceFormat: { type: 'price', precision: 2, minMove: 0.01 },
+    });
+    const volume = chart.addSeries(HistogramSeries, {
+      color: colors.volume,
+      priceFormat: { type: 'volume' },
+      priceScaleId: '',
+      lastValueVisible: false,
+      priceLineVisible: false,
+    });
+    volume.priceScale().applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
+    chartRef.current = chart;
+    seriesRef.current = { price, volume };
+    return () => {
+      chart.remove();
+      chartRef.current = null;
+      seriesRef.current = null;
+    };
+  }, [colors]);
+
+  useEffect(() => {
+    const s = seriesRef.current;
+    if (!s || !chartRef.current) return;
+    s.price.setData(candles.map((c) => ({ time: c.time as Time, open: c.open, high: c.high, low: c.low, close: c.close })));
+    s.volume.setData(candles.flatMap((c) => (c.turnover === null ? [] : [{ time: c.time as Time, value: c.turnover }])));
+    chartRef.current.timeScale().fitContent();
+  }, [candles, colors]);
+
+  const first = candles[0];
+  const last = candles[candles.length - 1];
+  const summary =
+    first && last
+      ? `NEPSE Index daily chart from ${first.time} to ${last.time}: ${formatPrice(first.close)} to ${formatPrice(last.close)}. Bars at the bottom show market turnover.`
+      : 'NEPSE Index daily chart with no data';
+  return <div ref={containerRef} role="img" aria-label={summary} style={{ height: CHART_HEIGHT }} className="w-full" />;
+}
+
+const RANGES = ['1D', '1M', '3M', '6M', '1Y'] as const;
+type IndexRange = (typeof RANGES)[number];
+const RANGE_KEY = 'nepse-index-range';
+const isRange = (v: unknown): v is IndexRange => typeof v === 'string' && (RANGES as readonly string[]).includes(v);
+
+function PeriodChange({ candles, range }: { candles: IndexDailyCandle[]; range: IndexRange }) {
+  const first = candles[0];
+  const last = candles[candles.length - 1];
+  if (!first || !last || candles.length < 2) return null;
+  const change = last.close - first.close;
+  return (
+    <span className="inline-flex items-center gap-1.5 text-xs text-ink-3">
+      {range} change
+      <ChangeIndicator change={change} percent={(change / first.close) * 100} className="text-xs" />
+    </span>
+  );
+}
+
 function FlashingValue({ value }: { value: number }) {
   const { resolvedTheme, candleScheme } = usePreferences();
   const colors = chartColors(resolvedTheme, candleScheme);
@@ -165,6 +263,19 @@ function FlashingValue({ value }: { value: number }) {
 export function NepseIndexCard() {
   const { snapshot, points, status, error } = useNepseIndex();
   const age = useAge(snapshot?.asOf);
+  const [range, setRangeState] = useState<IndexRange>(() => readStored(RANGE_KEY, '3M', isRange));
+  const setRange = (r: IndexRange) => {
+    setRangeState(r);
+    writeStored(RANGE_KEY, r);
+  };
+  const history = useIndexHistory(range !== '1D');
+  const daily = useMemo(() => {
+    const all = withTodayCandle(history.data?.data ?? [], snapshot, points);
+    const last = all[all.length - 1];
+    if (!last || range === '1D') return [];
+    const from = presetFrom(range, last.time) ?? '';
+    return all.filter((c) => c.time >= from);
+  }, [history.data, snapshot, points, range]);
 
   const stats: [string, string][] = snapshot
     ? [
@@ -205,13 +316,41 @@ export function NepseIndexCard() {
         </div>
       </div>
 
-      <div className="mt-3 px-1">
-        {points.length > 0 ? (
-          <IndexChart points={points} previousClose={snapshot?.previousClose ?? null} />
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-4">
+        <SegmentedControl<IndexRange>
+          label="NEPSE Index chart range"
+          value={range}
+          onChange={setRange}
+          options={RANGES.map((r) => ({ value: r, label: r, title: r === '1D' ? "Today's session, live" : `Daily candles, last ${r}` }))}
+        />
+        {range === '1D' ? (
+          <span className="text-xs text-ink-3">Today · 5-minute candles</span>
         ) : (
-          <div className="grid place-items-center text-sm text-ink-3" style={{ height: CHART_HEIGHT }}>
-            {status === 'error' ? (error ?? 'The live feed is unavailable.') : 'Waiting for the first NEPSE update…'}
+          <span className="flex items-center gap-2">
+            {history.isFetching && <Spinner className="size-3" label="Loading history" />}
+            {history.data?.meta.stale && <StatusBadge status="warning" title="NEPSE didn't answer; showing the last history we fetched">Delayed</StatusBadge>}
+            <PeriodChange candles={daily} range={range} />
+          </span>
+        )}
+      </div>
+
+      <div className="mt-2 px-1">
+        {range === '1D' ? (
+          points.length > 0 ? (
+            <IndexChart points={points} previousClose={snapshot?.previousClose ?? null} />
+          ) : (
+            <div className="grid place-items-center text-sm text-ink-3" style={{ height: CHART_HEIGHT }}>
+              {status === 'error' ? (error ?? 'The live feed is unavailable.') : 'Waiting for the first NEPSE update…'}
+            </div>
+          )
+        ) : history.error && !history.data ? (
+          <div className="grid place-items-center" style={{ height: CHART_HEIGHT }}>
+            <ErrorState error={history.error} onRetry={() => void history.refetch()} compact />
           </div>
+        ) : daily.length > 0 ? (
+          <IndexHistoryChart candles={daily} />
+        ) : (
+          <Skeleton className="mx-3 h-[300px]" />
         )}
       </div>
 

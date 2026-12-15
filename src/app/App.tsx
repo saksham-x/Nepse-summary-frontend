@@ -14,6 +14,7 @@ import { NotFoundPage } from '@/pages/NotFoundPage';
 import { ErrorBoundary } from './ErrorBoundary';
 
 const InstrumentPage = lazy(() => import('@/pages/InstrumentPage').then((m) => ({ default: m.InstrumentPage })));
+const SignalsPage = lazy(() => import('@/pages/SignalsPage').then((m) => ({ default: m.SignalsPage })));
 
 const member = () => import('@/pages/member/member-routes');
 const MemberHomePage = lazy(() => member().then((m) => ({ default: m.MemberHomePage })));
@@ -55,6 +56,7 @@ export function App() {
                 <Route element={<AppLayout />}>
                   <Route index element={<HomePage />} />
                   <Route path="instrument/*" element={lazyPage(<InstrumentPage />)} />
+                  <Route path="signals" element={lazyPage(<SignalsPage />)} />
                   <Route path="login" element={<LoginPage />} />
                   <Route path="register" element={<RegisterPage />} />
 

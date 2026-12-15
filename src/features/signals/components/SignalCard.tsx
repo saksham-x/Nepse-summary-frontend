@@ -9,7 +9,7 @@ import { formatPrice, formatTradeDate } from '@/lib/format';
 import type { SignalEvaluation, SignalLabel, SignalRule } from '@/types/api';
 import { useSignals } from '../api';
 
-const LABEL: Record<SignalLabel, string> = {
+export const SIGNAL_LABEL: Record<SignalLabel, string> = {
   STRONG_BUY: 'Strong buy',
   BUY: 'Buy',
   HOLD: 'Hold',
@@ -19,13 +19,13 @@ const LABEL: Record<SignalLabel, string> = {
 
 const GROUP_NAME: Record<SignalRule['group'], string> = { trend: 'Trend', momentum: 'Momentum', confirmation: 'Volume & volatility' };
 
-function useSignalColors() {
+export function useSignalColors() {
   const { resolvedTheme, candleScheme } = usePreferences();
   const c = chartColors(resolvedTheme, candleScheme);
   return { up: c.up, down: c.down, hold: 'var(--warning)', muted: c.textMuted };
 }
 
-function tone(label: SignalLabel | null, colors: ReturnType<typeof useSignalColors>) {
+export function signalTone(label: SignalLabel | null, colors: ReturnType<typeof useSignalColors>) {
   if (label === 'BUY' || label === 'STRONG_BUY') return colors.up;
   if (label === 'SELL' || label === 'STRONG_SELL') return colors.down;
   if (label === 'HOLD') return colors.hold;
@@ -104,7 +104,7 @@ export function SignalCard({ symbol, className }: { symbol: string; className?: 
   const detailsId = useId();
 
   const s = data?.data;
-  const color = tone(s?.signal ?? null, colors);
+  const color = signalTone(s?.signal ?? null, colors);
 
   return (
     <Card className={cn('px-4 py-3.5', className)}>
@@ -137,7 +137,7 @@ export function SignalCard({ symbol, className }: { symbol: string; className?: 
               className="rounded-lg px-3 py-1.5 text-xl font-bold tracking-tight uppercase"
               style={{ color, background: `color-mix(in srgb, ${color} 14%, transparent)`, border: `1px solid color-mix(in srgb, ${color} 40%, transparent)` }}
             >
-              {LABEL[s.signal]}
+              {SIGNAL_LABEL[s.signal]}
             </span>
             <span className="tabular text-right">
               <span className="block text-2xl font-semibold text-ink-1">{s.score > 0 ? `+${s.score}` : s.score}</span>
@@ -167,6 +167,15 @@ export function SignalCard({ symbol, className }: { symbol: string; className?: 
             </li>
           ))}
         </ul>
+      )}
+
+      {s && s.adjustments.length > 0 && (
+        <p className="mt-2 flex gap-1.5 text-[11px] leading-snug text-ink-3">
+          <span aria-hidden>ⓘ</span>
+          <span>
+            Past prices adjusted for {s.adjustments.map((a) => `${a.label} (${formatTradeDate(a.exDate)})`).join(', ')}, as NEPSE does, so the share-count change isn't read as a price drop.
+          </span>
+        </p>
       )}
 
       {s && s.rules.length > 0 && (

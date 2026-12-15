@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyIndexUpdate, nptDate, type IndexSnapshot, type IndexState } from '../src/features/market-index/lib';
+import { applyIndexUpdate, nptDate, withTodayCandle, type IndexSnapshot, type IndexState } from '../src/features/market-index/lib';
 
 const snapshot = (value: number): IndexSnapshot => ({
   name: 'NEPSE Index',
@@ -38,5 +38,27 @@ describe('applyIndexUpdate', () => {
 
   it('uses the Kathmandu calendar date', () => {
     expect(nptDate(Date.parse('2024-06-12T18:30:00Z') / 1000)).toBe('2024-06-13');
+  });
+});
+
+describe('withTodayCandle', () => {
+  const day = (time: string, close: number) => ({ time, open: close, high: close, low: close, close, volume: 1, turnover: 1 });
+  const history = [day('2024-06-10', 1990), day('2024-06-11', 2000)];
+  const snap = { ...snapshot(2020), high: 2050, low: 1995 };
+  const t = Math.floor(Date.parse('2024-06-12T05:20:00Z') / 1000);
+
+  it('adds the live session as the last candle, opening at the first intraday point', () => {
+    const out = withTodayCandle(history, snap, [{ time: t, value: 2005 }]);
+    expect(out).toHaveLength(3);
+    expect(out[2]).toEqual({ time: '2024-06-12', open: 2005, high: 2050, low: 1995, close: 2020, volume: null, turnover: null });
+  });
+
+  it('opens at the previous close when there are no intraday points', () => {
+    expect(withTodayCandle(history, snap, []).at(-1)?.open).toBe(2000);
+  });
+
+  it('leaves the history alone once it already has the session', () => {
+    expect(withTodayCandle([...history, day('2024-06-12', 2018)], snap, [])).toHaveLength(3);
+    expect(withTodayCandle(history, null, [])).toHaveLength(2);
   });
 });

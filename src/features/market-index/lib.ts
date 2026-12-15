@@ -66,3 +66,39 @@ export function toIndexCandles(points: readonly IndexPoint[], bucketSeconds = IN
   }
   return candles;
 }
+
+export interface IndexDailyCandle {
+  time: string;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volume: number | null;
+  turnover: number | null;
+}
+
+/**
+ * Appends today's session, built from the live snapshot, when NEPSE's daily history doesn't have it yet
+ * (it only lists a session once it has closed).
+ */
+export function withTodayCandle(history: readonly IndexDailyCandle[], snapshot: IndexSnapshot | null, points: readonly IndexPoint[]): IndexDailyCandle[] {
+  if (!snapshot) return [...history];
+  const today = nptDate(Math.floor(Date.parse(snapshot.asOf) / 1000));
+  const last = history[history.length - 1];
+  if (last && last.time >= today) return [...history];
+  const first = points.find((p) => nptDate(p.time) === today);
+  const close = snapshot.value;
+  const open = first?.value ?? snapshot.previousClose ?? close;
+  return [
+    ...history,
+    {
+      time: today,
+      open,
+      high: Math.max(snapshot.high ?? close, open, close),
+      low: Math.min(snapshot.low ?? close, open, close),
+      close,
+      volume: null,
+      turnover: null,
+    },
+  ];
+}

@@ -1,8 +1,9 @@
-import { Link, Outlet, useLocation } from 'react-router';
+import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { ApiStatus } from '@/features/health/components/ApiStatus';
 import { SymbolSearch } from '@/features/instruments/components/SymbolSearch';
 import { UserMenu } from '@/features/auth/components';
 import { SettingsMenu } from './SettingsMenu';
+import { cn } from '@/lib/cn';
 
 export function AppLayout() {
   const { pathname } = useLocation();
@@ -17,6 +18,18 @@ export function AppLayout() {
             <img src="/favicon.svg" alt="" className="size-6" />
             <span className="hidden sm:inline">NEPSE Summary</span>
           </Link>
+          {!inMemberArea && (
+            <nav aria-label="Main" className="flex items-center gap-1">
+              <NavLink
+                to="/signals"
+                className={({ isActive }) =>
+                  cn('rounded-md px-2.5 py-1 text-sm font-medium', isActive ? 'bg-surface-2 text-ink-1' : 'text-ink-2 hover:bg-surface-2 hover:text-ink-1')
+                }
+              >
+                Signals
+              </NavLink>
+            </nav>
+          )}
           {!hideSearch && <SymbolSearch className="order-last basis-full sm:order-none sm:max-w-md sm:flex-1 sm:basis-auto" />}
           <div className="ml-auto flex items-center gap-2">
             <ApiStatus />
