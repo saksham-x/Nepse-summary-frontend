@@ -125,3 +125,39 @@ export interface IndicatorMeta extends SeriesMeta {
 }
 
 export type IndicatorResponse = ApiSuccess<(ValuePoint | MacdPoint)[], IndicatorMeta>;
+
+export type SignalLabel = 'STRONG_BUY' | 'BUY' | 'HOLD' | 'SELL' | 'STRONG_SELL';
+export type SignalVote = -1 | 0 | 1;
+
+export interface SignalRule {
+  id: string;
+  name: string;
+  group: 'trend' | 'momentum' | 'confirmation';
+  weight: number;
+  available: boolean;
+  vote: SignalVote;
+  note: string;
+}
+
+export interface SignalWarning {
+  code: 'INSUFFICIENT_DATA' | 'LIMITED_HISTORY' | 'PRICE_ADJUSTMENT' | 'THIN_TRADING' | 'STALE_DATA';
+  message: string;
+}
+
+export interface SignalEvaluation {
+  signal: SignalLabel | null;
+  score: number | null;
+  asOf: string | null;
+  close: number | null;
+  coverage: number;
+  barsUsed: number;
+  counts: { bullish: number; neutral: number; bearish: number; unavailable: number };
+  rules: SignalRule[];
+  levels: { atr14: number; atrPercent: number; stopLoss: number } | null;
+  warnings: SignalWarning[];
+}
+
+export type SignalsResponse = ApiSuccess<
+  SignalEvaluation,
+  { symbol: string; interval: '1d'; source: string; adjusted: boolean; basis: 'closed-sessions'; excludedProvisional: number; historyBars: number; disclaimer: string }
+>;

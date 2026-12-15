@@ -11,6 +11,7 @@ import { useInstrument } from '@/features/instruments/api';
 import { OverviewPanel } from '@/features/instruments/components/OverviewPanel';
 import { QuoteCard } from '@/features/market-data/components/QuoteCard';
 import { useLiveSymbol } from '@/features/market-data/use-live-symbol';
+import { SignalCard } from '@/features/signals/components/SignalCard';
 import { ApiError } from '@/lib/api-client';
 
 const TABS = ['chart', 'history', 'overview'] as const;
@@ -58,7 +59,10 @@ export function InstrumentPage() {
   const sessions = instrument.data?.dailyCandles.count;
   return (
     <div className="space-y-5">
-      <QuoteCard symbol={symbol} instrument={instrument.data} live={live.status} market={live.market} />
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <QuoteCard symbol={symbol} instrument={instrument.data} live={live.status} market={live.market} />
+        <SignalCard symbol={symbol} />
+      </div>
       <Tabs<Tab>
         label={`${symbol} sections`}
         value={tab}

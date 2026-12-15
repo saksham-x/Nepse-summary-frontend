@@ -19,7 +19,7 @@ interface LiveSnapshot {
   candle: Candle | null;
 }
 
-const chartKeys = (symbol: string) => [['candles', symbol], ['indicator', symbol]] as const;
+const chartKeys = (symbol: string) => [['candles', symbol], ['indicator', symbol], ['signals', symbol]] as const;
 
 export function useLiveSymbol(symbol: string) {
   const qc = useQueryClient();
