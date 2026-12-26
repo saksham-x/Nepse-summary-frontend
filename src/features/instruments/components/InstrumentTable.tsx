@@ -20,7 +20,7 @@ export function InstrumentTable({ filter }: { filter: string }) {
       <EmptyState title="No matching instruments" />
     ) : (
       <EmptyState title="No instruments yet">
-        Seed the instrument list in nepse-api with <Code>npm run db:seed</Code>, then run <Code>npm run sync</Code>.
+        Seed the instrument list in mero-investment-api with <Code>npm run db:seed</Code>, then run <Code>npm run sync</Code>.
       </EmptyState>
     );
   }

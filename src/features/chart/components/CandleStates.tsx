@@ -22,7 +22,7 @@ export function CandleStates({ symbol, data, r, height, label, children }: { sym
     return (
       <EmptyState title={`No candles stored for ${symbol} yet`}>
         The API imports the last year of daily candles from NEPSE when this page opens. If that failed, run{' '}
-        <Code>npm run history -- --symbols {symbol}</Code> in nepse-api, or import older history from a CSV with <Code>npm run backfill</Code>.
+        <Code>npm run history -- --symbols {symbol}</Code> in mero-investment-api, or import older history from a CSV with <Code>npm run backfill</Code>.
       </EmptyState>
     );
   }

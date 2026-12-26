@@ -16,7 +16,7 @@ export function AppLayout() {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-2.5">
           <Link to="/" className="flex shrink-0 items-center gap-2 font-semibold text-ink-1">
             <img src="/favicon.svg" alt="" className="size-6" />
-            <span className="hidden sm:inline">NEPSE Summary</span>
+            <span className="hidden sm:inline">Mero Investment</span>
           </Link>
           {!inMemberArea && (
             <nav aria-label="Main" className="flex items-center gap-1">
@@ -42,7 +42,7 @@ export function AppLayout() {
         <Outlet />
       </main>
       <footer className="border-t border-line px-4 py-3 text-center text-[11px] text-ink-3">
-        Data from the unofficial nepalstock.com.np web endpoints via nepse-api. Not investment advice. Charts by{' '}
+        Data from the unofficial nepalstock.com.np web endpoints via mero-investment-api. Not investment advice. Charts by{' '}
         <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer" className="underline">TradingView Lightweight Charts</a>.
       </footer>
     </div>

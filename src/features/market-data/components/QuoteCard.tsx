@@ -115,7 +115,7 @@ export function QuoteCard({ symbol, instrument, live, market }: { symbol: string
       return (
         <div className="mt-4 text-sm text-ink-2">
           <p className="font-semibold text-ink-1">No price stored yet</p>
-          <p className="mt-1">Press Refresh to fetch it, or run <Code>npm run sync -- --symbols {symbol}</Code> in nepse-api.</p>
+          <p className="mt-1">Press Refresh to fetch it, or run <Code>npm run sync -- --symbols {symbol}</Code> in mero-investment-api.</p>
           {refreshError && <p className="mt-2 text-xs text-critical">Couldn't reach NEPSE. Try again in a moment.</p>}
         </div>
       );

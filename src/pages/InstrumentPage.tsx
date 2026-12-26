@@ -36,9 +36,9 @@ export function InstrumentPage() {
   const tab = pick<Tab>(range.params.get('tab'), TABS, 'chart');
 
   useEffect(() => {
-    document.title = `${symbol} · NEPSE Summary`;
+    document.title = `${symbol} · Mero Investment`;
     return () => {
-      document.title = 'NEPSE Summary';
+      document.title = 'Mero Investment';
     };
   }, [symbol]);
 

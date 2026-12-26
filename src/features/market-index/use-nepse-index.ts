@@ -28,7 +28,7 @@ export function useNepseIndex() {
       } catch {
         if (!active) return;
         setStatus(socket.connected ? 'error' : 'reconnecting');
-        setError('The server did not answer the live subscription. Is nepse-api up to date?');
+        setError('The server did not answer the live subscription. Is mero-investment-api up to date?');
       }
     };
     const onUpdate = (update: IndexUpdate) => setState((prev) => applyIndexUpdate(prev, update));

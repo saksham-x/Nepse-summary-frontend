@@ -1,14 +1,15 @@
 {
-  "name": "nepse-summary-frontend",
+  "name": "mero-investment-frontend",
   "version": "1.0.0",
   "private": true,
-  "description": "Charting frontend for the nepse-api backend",
+  "description": "Charting frontend for the mero-investment-api backend",
   "type": "module",
   "engines": {
     "node": ">=20.19.0"
   },
   "scripts": {
     "dev": "vite",
+    "dev:network": "vite --host 0.0.0.0",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",

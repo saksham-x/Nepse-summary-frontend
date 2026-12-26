@@ -1,6 +1,6 @@
-# nepse-summary-frontend
+# mero-investment-frontend
 
-The web UI for [nepse-api](../nepse-api). It provides symbol search, a live quote panel, and an interactive candlestick chart with volume, SMA, EMA, RSI and MACD.
+The web UI for [mero-investment-api](../mero-investment-api). It provides symbol search, a live quote panel, and an interactive candlestick chart with volume, SMA, EMA, RSI and MACD.
 
 It is a standalone project with its own `package.json` and `node_modules`, and shares nothing with the backend except the HTTP API.
 
@@ -11,12 +11,12 @@ It is a standalone project with its own `package.json` and `node_modules`, and s
 ## Requirements
 
 - Node.js 20.19 or newer
-- A running **nepse-api** with some synced data. See `../nepse-api/docs/RUNNING.md`.
+- A running **mero-investment-api** with some synced data. See `../mero-investment-api/docs/RUNNING.md`.
 
 ## Run it
 
 ```powershell
-cd "D:\Saksham full stack\Nepse-summary\nepse-summary-frontend"
+cd "D:\Saksham full stack\Mero Investment\mero-investment-frontend"
 npm install
 Copy-Item .env.example .env      # optional: the defaults work with a local backend on port 3000
 npm run dev
@@ -24,7 +24,7 @@ npm run dev
 
 Open the URL Vite prints, usually http://localhost:5173. If 5173 is busy, Vite uses the next free port; that's fine because API calls go through the dev proxy, not CORS.
 
-Start the backend first (`npm run dev` in `nepse-api`). The header badge shows whether the API is reachable and when data was last synced.
+Start the backend first (`npm run dev` in `mero-investment-api`). The header badge shows whether the API is reachable and when data was last synced.
 
 ### Scripts
 
@@ -43,7 +43,7 @@ Start the backend first (`npm run dev` in `nepse-api`). The header badge shows w
 | `VITE_API_BASE_URL` | `/api/v1` | Where the browser sends API calls. Keep the default to use the proxy, or set a full URL for a separately hosted API. |
 | `VITE_API_PROXY_TARGET` | `http://localhost:3000` | Backend address for the dev/preview proxy |
 | `VITE_QUOTE_POLL_MS` | `60000` | Quote polling interval while the tab is visible |
-| `VITE_ADMIN_APP_URL` | `http://localhost:5174` | The nepse-admin portal, linked from the account menu |
+| `VITE_ADMIN_APP_URL` | `http://localhost:5174` | The mero-investment-admin portal, linked from the account menu |
 
 `VITE_*` values are baked into the build at build time, so rebuild after changing them.
 
@@ -86,7 +86,7 @@ Start the backend first (`npm run dev` in `nepse-api`). The header badge shows w
 
 ## Member area and platform admin
 
-The market-data pages above stay public. Signed-in features live under their own routes and load as separate chunks, so visitors don't download them. How the money works (units, NAV, late fees) is described in nepse-api's README under *Accounts and portfolios*.
+The market-data pages above stay public. Signed-in features live under their own routes and load as separate chunks, so visitors don't download them. How the money works (units, NAV, late fees) is described in mero-investment-api's README under *Accounts and portfolios*.
 
 | Route | What it is |
 | --- | --- |
@@ -101,9 +101,9 @@ The market-data pages above stay public. Signed-in features live under their own
 | `…/exit` | Payout estimate at the current NAV, the exit request, and its status. |
 | `…/members` | Who is in the group and their roles. Units and shares appear only if the admin allows it. You can also report a problem to the platform team here. |
 | `/app/settings` | Profile, password, notification preferences, language (English / नेपाली), dark mode. Saved to your account. |
-| `/platform-admin` | Platform admins only, after **Sign in as admin**. Usage stats (users, portfolios, AUM), users (suspend, delete, grant admin), portfolios (suspend, delete, **view as admin** opens nepse-admin read-only), NEPSE price sync and corrections, abuse reports, the global audit log, and a placeholder for plans and billing. |
+| `/platform-admin` | Platform admins only, after **Sign in as admin**. Usage stats (users, portfolios, AUM), users (suspend, delete, grant admin), portfolios (suspend, delete, **view as admin** opens mero-investment-admin read-only), NEPSE price sync and corrections, abuse reports, the global audit log, and a placeholder for plans and billing. |
 
-Admins and leaders also get an **Admin portal** link to the separate [nepse-admin](../nepse-admin) app, set by `VITE_ADMIN_APP_URL` (default `http://localhost:5174`). Both apps call the API through their own dev proxy on `localhost`, and browsers share cookies across ports, so signing in on one signs you in on the other.
+Admins and leaders also get an **Admin portal** link to the separate [mero-investment-admin](../mero-investment-admin) app, set by `VITE_ADMIN_APP_URL` (default `http://localhost:5174`). Both apps call the API through their own dev proxy on `localhost`, and browsers share cookies across ports, so signing in on one signs you in on the other.
 
 The member area's text is in `src/features/i18n/messages.ts`. TypeScript checks that the English and Nepali sets have the same keys. Platform admin pages are English only.
 
@@ -120,7 +120,7 @@ src/
     ErrorBoundary.tsx
     routes.ts                  URL helpers
   config/env.ts                VITE_* settings
-  types/api.ts                 response types mirroring nepse-api
+  types/api.ts                 response types mirroring mero-investment-api
   lib/                         api client, formatting, dates, storage, query client, error text
   components/
     layout/                    AppLayout (header/footer), SettingsMenu
@@ -156,15 +156,15 @@ tests/                         Vitest unit tests
 
 | Symptom | Fix |
 | --- | --- |
-| Header shows **API offline** | Start nepse-api (`npm run dev` there), and check `VITE_API_PROXY_TARGET` matches its port |
+| Header shows **API offline** | Start mero-investment-api (`npm run dev` there), and check `VITE_API_PROXY_TARGET` matches its port |
 | **Database down** badge | The backend can't reach MySQL; see the backend's troubleshooting guide |
-| **Never synced** / empty charts | Run `npm run db:seed` and `npm run sync` in nepse-api |
-| "Unexpected response… non-JSON" | `VITE_API_BASE_URL` points at something that isn't nepse-api |
+| **Never synced** / empty charts | Run `npm run db:seed` and `npm run sync` in mero-investment-api |
+| "Unexpected response… non-JSON" | `VITE_API_BASE_URL` points at something that isn't mero-investment-api |
 | Indicator says "not enough history yet" | Expected for new installs; history grows by one candle per trading day, or import a CSV backfill |
 | Port 5173 already in use | Vite automatically uses the next port; use the URL it prints |
 
 ## What was verified
 
 - **Checks:** `npm run typecheck`, `npm test` (15 tests) and `npm run build` pass.
-- **Rendering:** checked with headless Chrome screenshots against a mock of the nepse-api response contract, in light and dark themes, with all indicators on, at a 390 px phone width, and for the no-data state.
-- **Not yet tested:** against the real nepse-api with a MySQL database, since none was available in the build environment.
+- **Rendering:** checked with headless Chrome screenshots against a mock of the mero-investment-api response contract, in light and dark themes, with all indicators on, at a 390 px phone width, and for the no-data state.
+- **Not yet tested:** against the real mero-investment-api with a MySQL database, since none was available in the build environment.

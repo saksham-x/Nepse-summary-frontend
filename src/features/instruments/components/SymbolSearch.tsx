@@ -73,7 +73,7 @@ export function SymbolSearch({ autoFocus, className }: { autoFocus?: boolean; cl
       {isFetching && text && <Spinner className="absolute top-2.5 right-3" label="Searching" />}
       {showList && (
         <ul id={listId} role="listbox" className="absolute z-30 mt-1 max-h-80 w-full overflow-auto rounded-lg border border-line bg-surface-1 py-1 shadow-lg">
-          {isError && <li className="px-3 py-2 text-sm text-ink-2">Search is unavailable — is nepse-api running?</li>}
+          {isError && <li className="px-3 py-2 text-sm text-ink-2">Search is unavailable — is mero-investment-api running?</li>}
           {!isError && results.length === 0 && !isFetching && term === text && (
             <li className="px-3 py-2 text-sm text-ink-2">No matching instruments</li>
           )}

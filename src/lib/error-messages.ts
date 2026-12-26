@@ -11,13 +11,13 @@ export function describeError(error: unknown): FriendlyError {
   }
   switch (error.code) {
     case CLIENT_ERROR.NETWORK_ERROR:
-      return { title: 'API unreachable', description: 'Could not connect to nepse-api. Check that the backend is running (npm run dev in nepse-api).' };
+      return { title: 'API unreachable', description: 'Could not connect to mero-investment-api. Check that the backend is running (npm run dev in mero-investment-api).' };
     case CLIENT_ERROR.INVALID_RESPONSE:
       return { title: 'Unexpected response', description: `${error.message}. Check VITE_API_BASE_URL and the dev proxy target.` };
     case 'INSTRUMENT_NOT_FOUND':
       return { title: 'Unknown symbol', description: 'No listed instrument has this symbol.' };
     case 'QUOTE_NOT_AVAILABLE':
-      return { title: 'No quote yet', description: 'No quote has been stored for this symbol. Run npm run sync in nepse-api.' };
+      return { title: 'No quote yet', description: 'No quote has been stored for this symbol. Run npm run sync in mero-investment-api.' };
     case 'UPSTREAM_UNAVAILABLE':
       return { title: 'NEPSE unavailable', description: 'The NEPSE data source could not be reached and no stored data exists yet.' };
     case 'UPSTREAM_TIMEOUT':

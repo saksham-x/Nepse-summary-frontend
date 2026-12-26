@@ -180,9 +180,9 @@ export function SignalsPage() {
   const [sectors, setSectors] = useState<string[]>([]);
 
   useEffect(() => {
-    document.title = 'Signals · NEPSE Summary';
+    document.title = 'Signals · Mero Investment';
     return () => {
-      document.title = 'NEPSE Summary';
+      document.title = 'Mero Investment';
     };
   }, []);
   useEffect(() => {
