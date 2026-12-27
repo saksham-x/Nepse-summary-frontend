@@ -90,7 +90,7 @@ The market-data pages above stay public. Signed-in features live under their own
 
 | Route | What it is |
 | --- | --- |
-| `/login`, `/register` | Sign in or create an account. A platform admin gets a **Sign in as admin** button after logging in. |
+| `/login`, `/register` | Standalone pages to sign in or create an account. A platform admin gets a **Sign in as admin** button after logging in. |
 | `/app` | Member home: one card per portfolio (group, solo or managed) with its value and your share; your net worth; alerts (payment due or late, deposit approved or rejected, new trades, exit updates); invitations to accept. |
 | `/app/portfolios/:id` | **Dashboard:** group totals (invested, value, profit in Rs and %, cash, NAV), your numbers (contributed, units, ownership, share value, returns), a growth-over-time chart (group, or just you), and a breakdown by asset type or sector. |
 | `…/deposit` | **Pay this month:** amount (late fee included), due date, and the group's bank or eSewa details. Upload a screenshot and follow it through pending, approved, or rejected with the reason. Full history with PDF receipts. |
@@ -103,7 +103,7 @@ The market-data pages above stay public. Signed-in features live under their own
 | `/app/settings` | Profile, password, notification preferences, language (English / नेपाली), dark mode. Saved to your account. |
 | `/platform-admin` | Platform admins only, after **Sign in as admin**. Usage stats (users, portfolios, AUM), users (suspend, delete, grant admin), portfolios (suspend, delete, **view as admin** opens mero-investment-admin read-only), NEPSE price sync and corrections, abuse reports, the global audit log, and a placeholder for plans and billing. |
 
-Admins and leaders also get an **Admin portal** link to the separate [mero-investment-admin](../mero-investment-admin) app, set by `VITE_ADMIN_APP_URL` (default `http://localhost:5174`). Both apps call the API through their own dev proxy on `localhost`, and browsers share cookies across ports, so signing in on one signs you in on the other.
+Admins and leaders also get an **Admin portal** link to the separate [mero-investment-admin](../mero-investment-admin) app, set by `VITE_ADMIN_APP_URL` (default `http://localhost:5174`). The two apps have separate logins: the portal uses the API's `/api/admin/v1` path, which has its own cookie, so logging in or out of one doesn't affect the other.
 
 The member area's text is in `src/features/i18n/messages.ts`. TypeScript checks that the English and Nepali sets have the same keys. Platform admin pages are English only.
 

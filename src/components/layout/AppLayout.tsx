@@ -9,7 +9,7 @@ export function AppLayout() {
   const { pathname } = useLocation();
   const onHome = pathname === '/';
   const inMemberArea = pathname.startsWith('/app') || pathname.startsWith('/platform-admin');
-  const hideSearch = onHome || inMemberArea || pathname === '/login' || pathname === '/register';
+  const hideSearch = onHome || inMemberArea;
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-20 border-b border-line bg-surface-1/95 backdrop-blur">

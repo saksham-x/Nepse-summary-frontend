@@ -3,14 +3,16 @@ import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Skeleton } from '@/components/ui/Spinner';
-import { AccountPreferencesSync } from '@/features/auth/api';
+import { AccountPreferencesSync, SessionSync } from '@/features/auth/api';
 import { RequireAuth } from '@/features/auth/components';
+import { recheckSessionOnError } from '@/features/auth/session';
 import { LanguageProvider } from '@/features/i18n/i18n';
 import { PreferencesProvider } from '@/features/preferences/preferences-context';
 import { createQueryClient } from '@/lib/query-client';
-import { LoginPage, RegisterPage } from '@/pages/AuthPages';
 import { HomePage } from '@/pages/HomePage';
+import { LoginPage } from '@/pages/LoginPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
+import { RegisterPage } from '@/pages/RegisterPage';
 import { ErrorBoundary } from './ErrorBoundary';
 
 const InstrumentPage = lazy(() => import('@/pages/InstrumentPage').then((m) => ({ default: m.InstrumentPage })));
@@ -44,21 +46,22 @@ const lazyPage = (node: ReactNode, height = 'h-[600px]') => <Suspense fallback={
 const authed = (node: ReactNode) => <RequireAuth>{lazyPage(node)}</RequireAuth>;
 
 export function App() {
-  const [queryClient] = useState(createQueryClient);
+  const [queryClient] = useState(() => createQueryClient(recheckSessionOnError));
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
         <PreferencesProvider>
           <LanguageProvider>
+            <SessionSync />
             <AccountPreferencesSync />
             <BrowserRouter>
               <Routes>
+                <Route path="login" element={<LoginPage />} />
+                <Route path="register" element={<RegisterPage />} />
                 <Route element={<AppLayout />}>
                   <Route index element={<HomePage />} />
                   <Route path="instrument/*" element={lazyPage(<InstrumentPage />)} />
                   <Route path="signals" element={lazyPage(<SignalsPage />)} />
-                  <Route path="login" element={<LoginPage />} />
-                  <Route path="register" element={<RegisterPage />} />
 
                   <Route path="app">
                     <Route index element={authed(<MemberHomePage />)} />

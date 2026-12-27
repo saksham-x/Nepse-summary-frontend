@@ -1,4 +1,4 @@
-import { QueryClient } from '@tanstack/react-query';
+import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 import { ApiError } from './api-client';
 
 function shouldRetry(failureCount: number, error: unknown): boolean {
@@ -6,8 +6,10 @@ function shouldRetry(failureCount: number, error: unknown): boolean {
   return failureCount < 2;
 }
 
-export function createQueryClient(): QueryClient {
-  return new QueryClient({
+export function createQueryClient(onError?: (error: unknown, client: QueryClient) => void): QueryClient {
+  const client: QueryClient = new QueryClient({
+    queryCache: new QueryCache({ onError: (error) => onError?.(error, client) }),
+    mutationCache: new MutationCache({ onError: (error) => onError?.(error, client) }),
     defaultOptions: {
       queries: {
         staleTime: 30_000,
@@ -16,4 +18,5 @@ export function createQueryClient(): QueryClient {
       },
     },
   });
+  return client;
 }

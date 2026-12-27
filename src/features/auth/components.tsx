@@ -1,19 +1,27 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { Button, Field, FormError, Input } from '@/components/ui/Form';
 import { Skeleton } from '@/components/ui/Spinner';
 import { ErrorState } from '@/components/ui/States';
 import { config } from '@/config/env';
 import { useT } from '@/features/i18n/i18n';
+import { cn } from '@/lib/cn';
 import { useAdminSignIn, useLogout, useMe } from './api';
+import { sessionEnd } from './session';
 
 export function RequireAuth({ children }: { children: ReactNode }) {
+  const qc = useQueryClient();
   const me = useMe();
   const location = useLocation();
   if (me.isPending) return <Skeleton className="h-[400px]" />;
-  if (me.error) return <ErrorState error={me.error} onRetry={() => void me.refetch()} />;
-  if (!me.data) return <Navigate to={`/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />;
-  return <>{children}</>;
+  if (me.error && !me.data) return <ErrorState error={me.error} onRetry={() => void me.refetch()} />;
+  if (!me.data) {
+    const ended = sessionEnd(qc);
+    const to = ended === 'logout' ? '/login' : `/login?next=${encodeURIComponent(location.pathname + location.search)}`;
+    return <Navigate to={to} state={{ ended }} replace />;
+  }
+  return <Fragment key={me.data.id}>{children}</Fragment>;
 }
 
 export function AdminSignInDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -68,6 +76,7 @@ export function UserMenu() {
   const navigate = useNavigate();
   const [adminOpen, setAdminOpen] = useState(false);
   const menu = useRef<HTMLDetailsElement>(null);
+  const logOut = () => logout.mutate(undefined, { onSuccess: () => navigate('/login', { state: { ended: 'logout' } }) });
   const close = () => menu.current?.removeAttribute('open');
 
   if (!me) {
@@ -97,7 +106,10 @@ export function UserMenu() {
             </button>
           )}
           <hr className="my-1 border-line" />
-          <button type="button" className={item} onClick={() => logout.mutate(undefined, { onSuccess: () => navigate('/') })}>{t('nav.logOut')}</button>
+          <div onClick={(e) => e.stopPropagation()}>
+            <button type="button" className={cn(item, 'disabled:opacity-50')} disabled={logout.isPending} onClick={logOut}>{t('nav.logOut')}</button>
+            <FormError error={logout.error} />
+          </div>
         </div>
       </details>
       {me.isPlatformAdmin && <AdminSignInDialog open={adminOpen} onClose={() => setAdminOpen(false)} />}

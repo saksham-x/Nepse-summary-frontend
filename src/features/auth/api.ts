@@ -4,30 +4,32 @@ import { usePreferences } from '@/features/preferences/preferences-context';
 import { useT } from '@/features/i18n/i18n';
 import { apiData, apiSend } from '@/lib/api-client';
 import type { CurrentUser } from '@/types/portfolio';
+import { announceSession, endSession, listenForSessions, loadSession, ME_KEY, startSession } from './session';
 
-export const ME_KEY = ['auth', 'me'] as const;
+export { ME_KEY };
 
 export function useMe() {
+  const qc = useQueryClient();
   return useQuery({
     queryKey: ME_KEY,
-    queryFn: ({ signal }) => apiData<CurrentUser | null>('/auth/session', { signal }),
+    queryFn: ({ signal }) => loadSession(qc, () => apiData<CurrentUser | null>('/auth/session', { signal })),
     staleTime: 60_000,
   });
 }
 
-function useSetMe() {
+function useStartSession() {
   const qc = useQueryClient();
-  return (user: CurrentUser | null) => {
-    qc.removeQueries({ predicate: (q) => q.queryKey[0] === 'member' || q.queryKey[0] === 'platform' });
-    qc.setQueryData(ME_KEY, user);
+  return async (user: CurrentUser) => {
+    await startSession(qc, user);
+    announceSession('signed-in');
   };
 }
 
 export function useLogin() {
-  const setMe = useSetMe();
+  const start = useStartSession();
   return useMutation({
     mutationFn: (body: { email: string; password: string }) => apiSend<CurrentUser>('POST', '/auth/login', body),
-    onSuccess: setMe,
+    onSuccess: start,
   });
 }
 
@@ -36,18 +38,24 @@ export type RegisterResult =
   | { pending: false; user: CurrentUser };
 
 export function useRegister() {
-  const setMe = useSetMe();
+  const start = useStartSession();
   return useMutation({
     mutationFn: (body: { name: string; email: string; phone: string; password: string }) => apiSend<RegisterResult>('POST', '/auth/register', body),
-    onSuccess: (result) => {
-      if (!result.pending) setMe(result.user);
+    onSuccess: async (result) => {
+      if (!result.pending) await start(result.user);
     },
   });
 }
 
 export function useLogout() {
-  const setMe = useSetMe();
-  return useMutation({ mutationFn: () => apiSend('POST', '/auth/logout'), onSuccess: () => setMe(null) });
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => apiSend('POST', '/auth/logout'),
+    onSuccess: async () => {
+      announceSession('signed-out');
+      await endSession(qc);
+    },
+  });
 }
 
 export function useUpdateProfile() {
@@ -79,6 +87,12 @@ export function useAdminSignOut() {
       qc.setQueryData(ME_KEY, user);
     },
   });
+}
+
+export function SessionSync() {
+  const qc = useQueryClient();
+  useEffect(() => listenForSessions(qc), [qc]);
+  return null;
 }
 
 export function AccountPreferencesSync() {
